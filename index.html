@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="tl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#176b45">
+<title>JL'S ONLINE SHOP</title>
+<style>
+:root{--green:#176b45;--mint:#eaf6ef;--ink:#193329;--muted:#64756c;--line:#dce8e0}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:#f6faf7}
+header{background:var(--green);color:white;padding:18px 16px}header .wrap,main{max-width:1050px;margin:auto}
+h1{font-size:22px;margin:0}header p{margin:5px 0 0;color:#e3f4e9}
+main{padding:18px 14px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+button,.btn{border:0;border-radius:10px;padding:11px 14px;background:var(--green);color:#fff;font-weight:650;cursor:pointer}
+button.secondary{background:#e5f1e9;color:var(--green)}button.danger{background:#a52b2b}
+input,textarea,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;font:inherit;background:#fff;color:var(--ink)}
+label{display:block;font-weight:650;margin:10px 0 5px}.panel,.product,.order{background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.product img{width:100%;height:175px;object-fit:contain;background:#f5f8f5;border-radius:9px}
+.price{font-weight:800;color:var(--green);font-size:18px}.muted,small{color:var(--muted)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+.hidden{display:none!important}.status{font-size:12px;background:var(--mint);padding:5px 8px;border-radius:20px}
+.notice{background:#fff8dc;border:1px solid #eadb9d;padding:12px;border-radius:10px;margin:12px 0}
+h2{font-size:19px;margin:4px 0 12px}.product h3{margin:9px 0 4px}
+@media(min-width:700px){.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>JL'S ONLINE SHOP</h1><p>JL'S PERSONAL AND HOME CARE PRODUCTS</p></div></header>
+<main>
+<div class="tabs">
+<button id="shopTab">Shop</button><button class="secondary" id="adminTab">Admin</button>
+</div>
+<section id="shopView">
+<div class="panel">
+<h2>Mga Produkto</h2><p class="muted">Pumili ng produkto at mag-order. Para sa delivery sa Narvacan o pickup sa Marozo.</p>
+<div id="products" class="grid"><p>Kinukuha ang mga produkto…</p></div>
+</div>
+<div class="panel">
+<h2>Order Form</h2>
+<div id="cartSummary">Wala pang napipiling produkto.</div>
+<label>Pangalan</label><input id="customerName" placeholder="Buong pangalan">
+<label>Mobile number</label><input id="customerPhone" placeholder="09xxxxxxxxx">
+<label>Delivery o pickup</label><select id="fulfillment"><option value="Delivery">Delivery</option><option value="Pickup">Pickup sa Marozo, Narvacan</option></select>
+<label>Delivery address (kung delivery)</label><textarea id="address" rows="2" placeholder="Barangay, Narvacan, Ilocos Sur"></textarea>
+<label>Payment</label><select id="payment"><option>GCash</option><option>Cash on Delivery</option></select>
+<p class="muted">GCash: 09458710386 — Ronaldo Supnet. I-verify ang recipient name bago magbayad. Hindi pinoproseso ng app ang GCash payment.</p>
+<label>Notes (optional)</label><textarea id="notes" rows="2"></textarea>
+<button id="submitOrder">I-submit ang order</button>
+<p id="orderMessage" class="muted"></p>
+</div>
+</section>
+<section id="adminView" class="hidden">
+<div class="panel" id="loginPanel">
+<h2>Admin Login</h2><p class="muted">Owner access lamang.</p>
+<label>Admin email</label><input id="adminEmail" type="email" value="Ronsupnet4@gmail.com">
+<label>Password</label><input id="adminPassword" type="password" placeholder="Ilagay ang admin password">
+<button id="loginBtn">Mag-login</button><p id="loginMessage" class="muted"></p>
+</div>
+<div id="adminPanel" class="hidden">
+<div class="panel row"><div><h2>Admin Dashboard</h2><p id="whoami" class="muted"></p></div><button class="secondary" id="logoutBtn">Logout</button></div>
+<div class="two">
+<div class="panel">
+<h2>Manage Products</h2><input id="productId" type="hidden">
+<label>Product name</label><input id="pName" placeholder="Hal. JL'S Dishwashing Liquid">
+<label>Category</label><input id="pCategory" placeholder="Dishwashing Liquid">
+<label>Price (₱)</label><input id="pPrice" type="number" min="0" step="0.01">
+<label>Product picture</label><input id="pImage" type="file" accept="image/*">
+<p class="muted">Pumili ng larawan mula sa Gallery. Awtomatikong liliitan ang image para magkasya sa Firestore.</p>
+<img id="imagePreview" class="hidden" style="max-width:130px;max-height:130px;object-fit:contain">
+<label>Image URL (optional)</label><input id="pImageUrl" placeholder="Kung may naka-host nang larawan">
+<label>Description</label><textarea id="pDescription" rows="2"></textarea>
+<div class="row"><button id="saveProduct">I-save ang produkto</button><button class="secondary" id="clearProduct">Clear</button></div>
+<p id="productMessage" class="muted"></p>
+</div>
+<div class="panel"><h2>Product List</h2><div id="adminProducts">Loading…</div></div>
+</div>
+<div class="panel"><h2>Customer Orders</h2><div id="orders">Loading…</div></div>
+</div>
+</section>
+<div class="notice"><b>Setup note:</b> Kailangan munang ma-deploy ang website sa HTTPS at ma-configure ang Firebase. Hindi pa ito live habang nasa ZIP lamang.</div>
+</main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import { getFirestore, collection, addDoc, getDocs, doc, setDoc, deleteDoc, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const firebaseConfig = {
+ apiKey:"AIzaSyBUSU9wjmkpe02RgPT0y9VnU3mp3lzLFoM",
+ authDomain:"jl-s-home-care-products.firebaseapp.com",
+ projectId:"jl-s-home-care-products",
+ storageBucket:"jl-s-home-care-products.firebasestorage.app",
+ messagingSenderId:"473273881513",
+ appId:"1:473273881513:web:a1755a5b99d4199aa16ab8",
+ measurementId:"G-5TD3KQ1F0R"
+};
+const ADMIN_UID = "bt152Ri257PlK6I3DOq37FqMkz02";
+const app=initializeApp(firebaseConfig), auth=getAuth(app), db=getFirestore(app);
+let cart=[], productsCache=[];
+const $=id=>document.getElementById(id);
+const money=n=>"₱"+Number(n||0).toFixed(2);
+function show(view){$("shopView").classList.toggle("hidden",view!=="shop");$("adminView").classList.toggle("hidden",view!=="admin")}
+$("shopTab").onclick=()=>show("shop");$("adminTab").onclick=()=>show("admin");
+async function loadProducts(){
+ try{
+  const snap=await getDocs(collection(db,"products")); productsCache=snap.docs.map(d=>({id:d.id,...d.data()}));
+  $("products").innerHTML=productsCache.length?productsCache.map(p=>`<article class="product"><img src="${p.image||""}" alt=""><h3>${esc(p.name||"Product")}</h3><div class="muted">${esc(p.category||"")}</div><div class="price">${money(p.price)}</div><button data-add="${p.id}">Idagdag sa order</button></article>`).join(""):"<p>Wala pang produkto. Admin ay maaaring magdagdag.</p>";
+  document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{const p=productsCache.find(x=>x.id===b.dataset.add);if(p){cart.push(p);renderCart();}});
+  renderAdminProducts();
+ }catch(e){$("products").innerHTML="<p>Hindi makuha ang products. Suriin ang Firestore rules at internet.</p>";}
+}
+function renderCart(){$("cartSummary").innerHTML=cart.length?cart.map(p=>`${esc(p.name)} — ${money(p.price)}`).join("<br>")+`<p><b>Total: ${money(cart.reduce((s,p)=>s+Number(p.price||0),0))}</b></p><button class="secondary" id="clearCart">Alisin lahat</button>`:"Wala pang napipiling produkto.";if($("clearCart"))$("clearCart").onclick=()=>{cart=[];renderCart();};}
+$("submitOrder").onclick=async()=>{
+ if(!cart.length)return $("orderMessage").textContent="Pumili muna ng produkto.";
+ const name=$("customerName").value.trim(),phone=$("customerPhone").value.trim();
+ if(!name||!phone)return $("orderMessage").textContent="Ilagay ang pangalan at mobile number.";
+ const order={customerName:name,customerPhone:phone,items:cart.map(p=>({productId:p.id,name:p.name,price:Number(p.price||0)})),total:cart.reduce((s,p)=>s+Number(p.price||0),0),fulfillment:$("fulfillment").value,address:$("address").value.trim(),payment:$("payment").value,notes:$("notes").value.trim(),status:"Pending",createdAt:serverTimestamp()};
+ try{const ref=await addDoc(collection(db,"orders"),order);$("orderMessage").textContent="Naipasa ang order. Reference: "+ref.id;cart=[];renderCart();}catch(e){$("orderMessage").textContent="Hindi naipasa ang order: "+e.message;}
+};
+$("loginBtn").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("adminEmail").value.trim(),$("adminPassword").value);$("loginMessage").textContent="Login successful.";}catch(e){$("loginMessage").textContent="Hindi makapag-login. Suriin ang email/password at Firebase settings.";}};
+$("logoutBtn").onclick=()=>signOut(auth);
+onAuthStateChanged(auth,user=>{
+ const ok=!!user&&user.uid===ADMIN_UID;
+ $("loginPanel").classList.toggle("hidden",ok);$("adminPanel").classList.toggle("hidden",!ok);
+ if(user&&!ok){$("loginMessage").textContent="Walang admin permission para sa account na ito.";signOut(auth);}
+ if(ok){$("whoami").textContent=user.email;loadOrders();}
+});
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function renderAdminProducts(){
+ $("adminProducts").innerHTML=productsCache.length?productsCache.map(p=>`<div class="order"><b>${esc(p.name)}</b> — ${money(p.price)}<div class="row"><button class="secondary" data-edit="${p.id}">Edit</button><button class="danger" data-del="${p.id}">Delete</button></div></div>`).join(""):"Wala pang produkto.";
+ document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{const p=productsCache.find(x=>x.id===b.dataset.edit);$("productId").value=p.id;$("pName").value=p.name||"";$("pCategory").value=p.category||"";$("pPrice").value=p.price||"";$("pDescription").value=p.description||"";$("pImageUrl").value=p.image||"";$("imagePreview").src=p.image||"";$("imagePreview").classList.toggle("hidden",!p.image);});
+ document.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(confirm("Burahin ang produktong ito?")){await deleteDoc(doc(db,"products",b.dataset.del));await loadProducts();}});
+}
+let selectedImage="";
+$("pImage").onchange=async e=>{const file=e.target.files[0];if(!file)return;try{selectedImage=await compressImage(file);$("imagePreview").src=selectedImage;$("imagePreview").classList.remove("hidden");}catch(err){$("productMessage").textContent="Hindi mabasa ang larawan.";}}
+function compressImage(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=reject;reader.onload=()=>{const img=new Image();img.onerror=reject;img.onload=()=>{const max=500,scale=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext("2d").drawImage(img,0,0,c.width,c.height);resolve(c.toDataURL("image/jpeg",.65));};img.src=reader.result;};reader.readAsDataURL(file);});}
+$("saveProduct").onclick=async()=>{
+ const name=$("pName").value.trim(),price=Number($("pPrice").value);
+ if(!name||!Number.isFinite(price)||price<0)return $("productMessage").textContent="Ilagay ang pangalan at tamang presyo.";
+ const image=selectedImage||$("pImageUrl").value.trim();
+ const data={name,category:$("pCategory").value.trim(),price,image,description:$("pDescription").value.trim(),updatedAt:serverTimestamp()};
+ try{const id=$("productId").value||crypto.randomUUID();await setDoc(doc(db,"products",id),data,{merge:true});$("productMessage").textContent="Nai-save ang produkto.";clearProduct();await loadProducts();}catch(e){$("productMessage").textContent="Hindi na-save: "+e.message;}
+};
+function clearProduct(){$("productId").value="";$("pName").value="";$("pCategory").value="";$("pPrice").value="";$("pDescription").value="";$("pImage").value="";$("pImageUrl").value="";$("imagePreview").classList.add("hidden");selectedImage="";}
+$("clearProduct").onclick=clearProduct;
+async function loadOrders(){try{const snap=await getDocs(query(collection(db,"orders"),orderBy("createdAt","desc")));$("orders").innerHTML=snap.docs.length?snap.docs.map(d=>{const o=d.data();return `<div class="order"><b>${esc(o.customerName)}</b> <span class="status">${esc(o.status||"Pending")}</span><p>${esc(o.customerPhone)} · ${esc(o.fulfillment)} · ${esc(o.payment)}</p><p>${(o.items||[]).map(i=>esc(i.name)+" ("+money(i.price)+")").join("<br>")}</p><b>${money(o.total)}</b><p>${esc(o.address||"Pickup")} </p><div class="row"><select data-status="${d.id}"><option ${o.status==="Pending"?"selected":""}>Pending</option><option ${o.status==="Confirmed"?"selected":""}>Confirmed</option><option ${o.status==="Preparing"?"selected":""}>Preparing</option><option ${o.status==="Ready for pickup"?"selected":""}>Ready for pickup</option><option ${o.status==="Out for delivery"?"selected":""}>Out for delivery</option><option ${o.status==="Completed"?"selected":""}>Completed</option><option ${o.status==="Cancelled"?"selected":""}>Cancelled</option></select><button data-update="${d.id}">Update status</button></div></div>`}).join(""):"Wala pang orders.";document.querySelectorAll("[data-update]").forEach(b=>b.onclick=async()=>{const id=b.dataset.update,status=document.querySelector(`[data-status="${id}"]`).value;await setDoc(doc(db,"orders",id),{status},{merge:true});loadOrders();});}catch(e){$("orders").textContent="Hindi makuha ang orders: "+e.message;}}
+loadProducts();
+</script>
+</body></html>
