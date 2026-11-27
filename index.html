@@ -49,6 +49,14 @@ h2{font-size:19px;margin:4px 0 12px}.product h3{margin:9px 0 4px}
 <button id="submitOrder">I-submit ang order</button>
 <p id="orderMessage" class="muted"></p>
 </div>
+<div class="panel">
+<h2>Kanselahin ang Order</h2>
+<p class="muted">Ilagay ang Order Reference na natanggap mo pagkatapos mag-order. Maaari lamang magkansela habang Pending pa ang order. Panatilihing pribado ang iyong Order Reference.</p>
+<label>Order Reference</label><input id="cancelOrderId" placeholder="I-paste ang Order Reference dito">
+<label>Cancellation Code</label><input id="cancelCode" placeholder="Ilagay ang Cancellation Code">
+<button id="cancelOrderBtn" class="danger">Cancel Order</button>
+<p id="cancelMessage" class="muted"></p>
+</div>
 </section>
 <section id="adminView" class="hidden">
 <div class="panel" id="loginPanel">
@@ -83,7 +91,7 @@ Welcome to JL'S ONLINE SHOP! Your online shopping destination
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { getFirestore, collection, addDoc, getDocs, doc, setDoc, deleteDoc, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { getFirestore, collection, addDoc, getDocs, doc, setDoc, deleteDoc, query, orderBy, serverTimestamp, updateDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
  apiKey:"AIzaSyBUSU9wjmkpe02RgPT0y9VnU3mp3lzLFoM",
@@ -114,8 +122,22 @@ $("submitOrder").onclick=async()=>{
  if(!cart.length)return $("orderMessage").textContent="Pumili muna ng produkto.";
  const name=$("customerName").value.trim(),phone=$("customerPhone").value.trim();
  if(!name||!phone)return $("orderMessage").textContent="Ilagay ang pangalan at mobile number.";
- const order={customerName:name,customerPhone:phone,items:cart.map(p=>({productId:p.id,name:p.name,price:Number(p.price||0)})),total:cart.reduce((s,p)=>s+Number(p.price||0),0),fulfillment:$("fulfillment").value,address:$("address").value.trim(),payment:$("payment").value,notes:$("notes").value.trim(),status:"Pending",createdAt:serverTimestamp()};
- try{const ref=await addDoc(collection(db,"orders"),order);$("orderMessage").textContent="Naipasa ang order. Reference: "+ref.id;cart=[];renderCart();}catch(e){$("orderMessage").textContent="Hindi naipasa ang order: "+e.message;}
+ const cancellationCode=crypto.randomUUID();
+ const order={customerName:name,customerPhone:phone,cancellationCode,items:cart.map(p=>({productId:p.id,name:p.name,price:Number(p.price||0)})),total:cart.reduce((s,p)=>s+Number(p.price||0),0),fulfillment:$("fulfillment").value,address:$("address").value.trim(),payment:$("payment").value,notes:$("notes").value.trim(),status:"Pending",createdAt:serverTimestamp()};
+ try{const ref=await addDoc(collection(db,"orders"),order);$("orderMessage").textContent="Naipasa ang order. Order Reference: "+ref.id+" | Cancellation Code: "+cancellationCode+". Itago ang DALAWA nang pribado para makapag-cancel.";cart=[];renderCart();}catch(e){$("orderMessage").textContent="Hindi naipasa ang order: "+e.message;}
+};
+$("cancelOrderBtn").onclick=async()=>{
+ const id=$("cancelOrderId").value.trim(),code=$("cancelCode").value.trim();
+ if(!id||!code)return $("cancelMessage").textContent="Ilagay ang Order Reference at Cancellation Code.";
+ if(!confirm("Sigurado ka bang gusto mong kanselahin ang order na ito?"))return;
+ $("cancelOrderBtn").disabled=true;
+ try{
+  await updateDoc(doc(db,"orders",id),{status:"Cancelled",cancellationCode:code});
+  $("cancelMessage").textContent="Nakansela na ang order.";
+  $("cancelOrderId").value="";$("cancelCode").value="";
+ }catch(e){
+  $("cancelMessage").textContent="Hindi nakansela. Maaaring mali ang reference, hindi na Pending ang order, o hindi pa naa-update ang Firebase rules.";
+ }finally{$("cancelOrderBtn").disabled=false;}
 };
 $("loginBtn").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("adminEmail").value.trim(),$("adminPassword").value);$("loginMessage").textContent="Login successful.";}catch(e){$("loginMessage").textContent="Hindi makapag-login. Suriin ang email/password at Firebase settings.";}};
 $("logoutBtn").onclick=()=>signOut(auth);
