@@ -7,7 +7,7 @@ Included:
 - Admin order list and status updates
 
 IMPORTANT:
-1. This is a starter web app, not yet deployed/live.
+1. Welcome to JL'S ONLINE SHOP! Your online shopping destination.
 2. It uses the Firebase web config supplied by the owner.
 3. Firebase Authentication email/password must be enabled and the admin user UID must match the one in index.html and firestore.rules.
 4. Publish firestore.rules in Firebase Console > Firestore Database > Rules.
