@@ -93,7 +93,7 @@ Welcome to JL'S ONLINE SHOP! Your online shopping destination
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { getFirestore, collection, addDoc, getDocs, doc, setDoc, deleteDoc, query, orderBy, serverTimestamp, updateDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { getFirestore, collection, addDoc, getDocs, doc, setDoc, deleteDoc, query, orderBy, serverTimestamp, updateDoc, runTransaction } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
  apiKey:"AIzaSyBUSU9wjmkpe02RgPT0y9VnU3mp3lzLFoM",
@@ -114,8 +114,17 @@ $("shopTab").onclick=()=>show("shop");$("adminTab").onclick=()=>show("admin");
 async function loadProducts(){
  try{
   const snap=await getDocs(collection(db,"products")); productsCache=snap.docs.map(d=>({id:d.id,...d.data()}));
-  $("products").innerHTML=productsCache.length?productsCache.map(p=>`<article class="product"><img src="${p.image||""}" alt=""><h3>${esc(p.name||"Product")}</h3><div class="muted">${esc(p.category||"")}</div><div class="price">${money(p.price)}</div><button data-add="${p.id}">Idagdag sa order</button></article>`).join(""):"<p>Wala pang produkto. Admin ay maaaring magdagdag.</p>";
-  document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{const p=productsCache.find(x=>x.id===b.dataset.add);if(p){cart.push(p);renderCart();}});
+  $("products").innerHTML=productsCache.length?productsCache.map(p=><article class="product"><img src="${p.image||""}" alt=""><h3>${esc(p.name||"Product")}</h3><div class="muted">${esc(p.category||"")}</div><div class="price">${money(p.price)}</div><p>Available Stock: <b>${Number(p.stock||0)}</b></p><button data-add="${p.id}" ${Number(p.stock||0)<=0?"disabled":""}>${Number(p.stock||0)<=0?"Out of Stock":"Idagdag sa order"}</button></article>).join(""):"<p>Wala pang produkto. Admin ay maaaring magdagdag.</p>";  document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{
+ const p=productsCache.find(x=>x.id===b.dataset.add);
+ if(!p)return;
+ const current=cart.filter(x=>x.id===p.id).length;
+ if(current>=Number(p.stock||0)){
+  alert("Pasensya na, hanggang "+Number(p.stock||0)+" lang ang available na stock.");
+  return;
+ }
+ cart.push(p);
+ renderCart();
+});
   renderAdminProducts();
  }catch(e){$("products").innerHTML="<p>Hindi makuha ang products. Suriin ang Firestore rules at internet.</p>";}
 }
@@ -174,21 +183,58 @@ onAuthStateChanged(auth,user=>{
 });
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function renderAdminProducts(){
+ $("adminProducts").innerHTML=productsCache.length?productsCache.map(p=>`
+ <div class="order">
+ <b>${esc(p.name)}</b> — ${money(p.price)}
+ <p>Stock: <b>${Number(p.stock||0)}</b> piraso</p>
+ ${Number(p.stock||0)<=5?'<p style="color:red;font-weight:bold">⚠️ LOW STOCK!</p>':''}
+ <div class="row">
+ <button class="secondary" data-edit="${p.id}">Edit</button>
+ <button class="danger" data-del="${p.id}">Delete</button>
+ </div>
+ </div>
+ `).join(""):"Wala pang produkto.";
+
+ document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{
+ const p=productsCache.find(x=>x.id===b.dataset.edit);
+ $("productId").value=p.id;
+ $("pName").value=p.name||"";
+ $("pCategory").value=p.category||"";
+ $("pPrice").value=p.price||"";
+ $("pStock").value=p.stock??0;
+ $("pDescription").value=p.description||"";
+ $("pImageUrl").value=p.image||"";
+ $("imagePreview").src=p.image||"";
+ $("imagePreview").classList.toggle("hidden",!p.image);
+ });
+
+ document.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{
+ if(confirm("Burahin ang produktong ito?")){
+ await deleteDoc(doc(db,"products",b.dataset.del));
+ await loadProducts();
+ }
+ });
+}
  $("adminProducts").innerHTML=productsCache.length?productsCache.map(p=>`<div class="order"><b>${esc(p.name)}</b> — ${money(p.price)}<div class="row"><button class="secondary" data-edit="${p.id}">Edit</button><button class="danger" data-del="${p.id}">Delete</button></div></div>`).join(""):"Wala pang produkto.";
- document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{const p=productsCache.find(x=>x.id===b.dataset.edit);$("productId").value=p.id;$("pName").value=p.name||"";$("pCategory").value=p.category||"";$("pPrice").value=p.price||"";$("pDescription").value=p.description||"";$("pImageUrl").value=p.image||"";$("imagePreview").src=p.image||"";$("imagePreview").classList.toggle("hidden",!p.image);});
+ document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{const p=productsCache.find(x=>x.id===b.dataset.edit);$("productId").value=p.id;$
+179
+180
+181
+182
+("pName").value=p.name||"";$("pCategory").value=p.category||"";$("pPrice").value=p.price||"";$("pStock").value=p.stock??0;$("pDescription").value=p.description||"";$("pImageUrl").value=p.image||"";$("imagePreview").src=p.image||"";$("imagePreview").classList.toggle("hidden",!p.image);});
  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(confirm("Burahin ang produktong ito?")){await deleteDoc(doc(db,"products",b.dataset.del));await loadProducts();}});
 }
 let selectedImage="";
 $("pImage").onchange=async e=>{const file=e.target.files[0];if(!file)return;try{selectedImage=await compressImage(file);$("imagePreview").src=selectedImage;$("imagePreview").classList.remove("hidden");}catch(err){$("productMessage").textContent="Hindi mabasa ang larawan.";}}
 function compressImage(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=reject;reader.onload=()=>{const img=new Image();img.onerror=reject;img.onload=()=>{const max=500,scale=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext("2d").drawImage(img,0,0,c.width,c.height);resolve(c.toDataURL("image/jpeg",.65));};img.src=reader.result;};reader.readAsDataURL(file);});}
 $("saveProduct").onclick=async()=>{
- const name=$("pName").value.trim(),price=Number($("pPrice").value);
+ const name=$("pName").value.trim(),price=Number($("pPrice").value),stock=Number($("pStock").value);
  if(!name||!Number.isFinite(price)||price<0)return $("productMessage").textContent="Ilagay ang pangalan at tamang presyo.";
  const image=selectedImage||$("pImageUrl").value.trim();
- const data={name,category:$("pCategory").value.trim(),price,image,description:$("pDescription").value.trim(),updatedAt:serverTimestamp()};
+ const data={name,category:$("pCategory").value.trim(),price,stock,image,description:$("pDescription").value.trim(),updatedAt:serverTimestamp()};
  try{const id=$("productId").value||crypto.randomUUID();await setDoc(doc(db,"products",id),data,{merge:true});$("productMessage").textContent="Nai-save ang produkto.";clearProduct();await loadProducts();}catch(e){$("productMessage").textContent="Hindi na-save: "+e.message;}
 };
-function clearProduct(){$("productId").value="";$("pName").value="";$("pCategory").value="";$("pPrice").value="";$("pDescription").value="";$("pImage").value="";$("pImageUrl").value="";$("imagePreview").classList.add("hidden");selectedImage="";}
+function clearProduct(){$("productId").value="";$("pName").value="";$("pCategory").value="";$("pPrice").value="";$("pStock").value="";$("pDescription").value="";$("pImage").value="";$("pImageUrl").value="";$("imagePreview").classList.add("hidden");selectedImage="";}
 $("clearProduct").onclick=clearProduct;
 async function loadOrders(){try{const snap=await getDocs(query(collection(db,"orders"),orderBy("createdAt","desc")));$("orders").innerHTML=snap.docs.length?snap.docs.map(d=>{const o=d.data();return `<div class="order"><b>${esc(o.customerName)}</b> <span class="status">${esc(o.status||"Pending")}</span><p>${esc(o.customerPhone)} · ${esc(o.fulfillment)} · ${esc(o.payment)}</p><p>${(o.items||[]).map(i=>esc(i.name)+" ("+money(i.price)+")").join("<br>")}</p><b>${money(o.total)}</b><p>${esc(o.address||"Pickup")} </p><div class="row"><select data-status="${d.id}"><option ${o.status==="Pending"?"selected":""}>Pending</option><option ${o.status==="Confirmed"?"selected":""}>Confirmed</option><option ${o.status==="Preparing"?"selected":""}>Preparing</option><option ${o.status==="Ready for pickup"?"selected":""}>Ready for pickup</option><option ${o.status==="Out for delivery"?"selected":""}>Out for delivery</option><option ${o.status==="Completed"?"selected":""}>Completed</option><option ${o.status==="Cancelled"?"selected":""}>Cancelled</option></select><button data-update="${d.id}">Update status</button></div></div>`}).join(""):"Wala pang orders.";document.querySelectorAll("[data-update]").forEach(b=>b.onclick=async()=>{const id=b.dataset.update,status=document.querySelector(`[data-status="${id}"]`).value;await setDoc(doc(db,"orders",id),{status},{merge:true});loadOrders();});}catch(e){$("orders").textContent="Hindi makuha ang orders: "+e.message;}}
 loadProducts();
