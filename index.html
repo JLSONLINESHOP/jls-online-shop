@@ -192,7 +192,7 @@ window.showSection=function(id){
 
 async function loadProducts(){
  try{
-  const snap=await getDocs(collection(db,"products"));
+  const snap=await getDocs(collection(db,"Product"));
   productsCache=snap.docs.map(d=>({id:d.id,...d.data()}));
   renderProducts();
   if(currentUser?.uid===ADMIN_UID)renderAdminProducts();
