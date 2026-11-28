@@ -385,7 +385,7 @@ window.saveProduct=async function(){
   if(file)image=await compressImage(file);
   const data={name,price,stock,image,updatedAt:serverTimestamp()};
   if(id)await updateDoc(doc(db,"products",id),data);
-  else await addDoc(collection(db,"products"),{...data,createdAt:serverTimestamp()});
+  else await addDoc(collection(db,"Product"),{...data,createdAt:serverTimestamp()});
   clearProductForm();
   await loadProducts();
   alert("Na-save ang produkto.");
