@@ -641,7 +641,7 @@ async function loadOrders(){
      <p>Date: ${esc(date)}</p>
      <label>Update Status</label>
      <select data-status="${d.id}">
-      ${["Pending","Confirmed","Preparing","Ready for pickup","Out for delivery","Completed","Cancelled"].map(s=><option value="${s}" ${o.status===s?"selected":""}>${s}</option>).join("")}
+     ${["Pending","Confirmed","Preparing","Ready for pickup","Out for delivery","Completed","Cancelled"].map(s=><option value="${s}" ${o.status===s?"selected":""}>${s}</option>).join("")}
      </select>
      <button data-update="${d.id}">Update Status</button>
      <button class="secondary" data-receipt="${d.id}">Generate Receipt Link</button>
@@ -665,7 +665,7 @@ async function loadOrders(){
 }
 
 async function updateOrder(id){
- const select=document.querySelector([data-status="${id}"]);
+const select=document.querySelector([data-status="${id}"]);
  if(!select)return;
 
  const status=select.value;
