@@ -124,8 +124,31 @@ $("submitOrder").onclick=async()=>{
  if(!name||!phone)return $("orderMessage").textContent="Ilagay ang pangalan at mobile number.";
  const cancellationCode=crypto.randomUUID();
  const order={customerName:name,customerPhone:phone,cancellationCode,items:cart.map(p=>({productId:p.id,name:p.name,price:Number(p.price||0)})),total:cart.reduce((s,p)=>s+Number(p.price||0),0),fulfillment:$("fulfillment").value,address:$("address").value.trim(),payment:$("payment").value,notes:$("notes").value.trim(),status:"Pending",createdAt:serverTimestamp()};
- try{const ref=await addDoc(collection(db,"orders"),order);$("orderMessage").textContent="Naipasa ang order. Order Reference: "+ref.id+" | Cancellation Code: "+cancellationCode+". Itago ang DALAWA nang pribado para makapag-cancel.";cart=[];renderCart();}catch(e){$("orderMessage").textContent="Hindi naipasa ang order: "+e.message;}
+ 
+try {
+  const ref = await addDoc(collection(db, "orders"), order);
+
+  $("orderMessage").innerHTML = `
+    <div style="padding:12px;border:1px solid #198754;border-radius:10px;margin-top:10px">
+      <h3>Matagumpay na naipasa ang order!</h3>
+      <p><b>Order Reference:</b></p>
+      <input id="savedOrderRef" value="${ref.id}" readonly style="width:100%;padding:10px">
+      <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('savedOrderRef').value).then(()=>alert('Copied!'))">Copy Order Reference</button>
+      <p><b>Cancellation Code:</b></p>
+      <input id="savedCancelCode" value="${cancellationCode}" readonly style="width:100%;padding:10px">
+      <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('savedCancelCode').value).then(()=>alert('Copied!'))">Copy Cancellation Code</button>
+      <p>Itago ang dalawang code para makapag-cancel ng order.</p>
+    </div>
+  `;
+
+  cart = [];
+  renderCart();
+
+} catch(e) {
+  $("orderMessage").textContent = "Hindi naipasa ang order: " + e.message;
+}
 };
+
 $("cancelOrderBtn").onclick=async()=>{
  const id=$("cancelOrderId").value.trim(),code=$("cancelCode").value.trim();
  if(!id||!code)return $("cancelMessage").textContent="Ilagay ang Order Reference at Cancellation Code.";
