@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="tl">
 <head>
@@ -7,95 +8,188 @@
 <title>JL'S ONLINE SHOP</title>
 <style>
 :root{--green:#176b45;--mint:#eaf6ef;--ink:#193329;--muted:#64756c;--line:#dce8e0}
-*{box-sizing:border-box}body{margin:0;font:15px system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:#f6faf7}
-header{background:var(--green);color:white;padding:18px 16px}header .wrap,main{max-width:1050px;margin:auto}
-h1{font-size:22px;margin:0}header p{margin:5px 0 0;color:#e3f4e9}
-main{padding:18px 14px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
-button,.btn{border:0;border-radius:10px;padding:11px 14px;background:var(--green);color:#fff;font-weight:650;cursor:pointer}
-button.secondary{background:#e5f1e9;color:var(--green)}button.danger{background:#a52b2b}
-input,textarea,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;font:inherit;background:#fff;color:var(--ink)}
-label{display:block;font-weight:650;margin:10px 0 5px}.panel,.product,.order{background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:13px}
+*{box-sizing:border-box}
+body{margin:0;font:15px system-ui,Arial,sans-serif;color:var(--ink);background:#f6faf7}
+header{background:var(--green);color:white;padding:18px 16px}
+header .wrap,main{max-width:1050px;margin:auto}
+h1{font-size:22px;margin:0}
+header p{margin:5px 0 0;color:#e3f4e9}
+main{padding:18px 14px}
+.tabs{display:flex;gap:8px;margin-bottom:16px}
+button{border:0;border-radius:10px;padding:11px 14px;background:var(--green);color:white;font-weight:650;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.secondary{background:#e5f1e9;color:var(--green)}
+button.danger{background:#a52b2b}
+input,textarea,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;font:inherit;background:white;color:var(--ink)}
+label{display:block;font-weight:650;margin:10px 0 5px}
+.panel,.product,.order{background:white;border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:13px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .product img{width:100%;height:175px;object-fit:contain;background:#f5f8f5;border-radius:9px}
-.price{font-weight:800;color:var(--green);font-size:18px}.muted,small{color:var(--muted)}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
-.hidden{display:none!important}.status{font-size:12px;background:var(--mint);padding:5px 8px;border-radius:20px}
+.price{font-weight:800;color:var(--green);font-size:18px}
+.muted,small{color:var(--muted)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1}
+.hidden{display:none!important}
+.status{font-size:12px;background:var(--mint);padding:5px 8px;border-radius:20px}
 .notice{background:#fff8dc;border:1px solid #eadb9d;padding:12px;border-radius:10px;margin:12px 0}
-h2{font-size:19px;margin:4px 0 12px}.product h3{margin:9px 0 4px}
+h2{font-size:19px;margin:4px 0 12px}
+.product h3{margin:9px 0 4px}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.summary div{background:var(--mint);padding:12px;border-radius:10px}
+.summary strong{display:block;font-size:20px;color:var(--green)}
 @media(min-width:700px){.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}}
+@media print{body *{visibility:hidden}#printArea,#printArea *{visibility:visible}#printArea{display:block!important;position:absolute;left:0;top:0;width:100%;padding:20px;color:#000}}
 </style>
 </head>
 <body>
-<header><div class="wrap"><h1>JL'S ONLINE SHOP</h1><p>JL'S PERSONAL AND HOME CARE PRODUCTS</p></div></header>
+<header><div class="wrap">
+<h1>JL'S ONLINE SHOP</h1>
+<p>JL'S PERSONAL AND HOME CARE PRODUCTS</p>
+</div></header>
+
 <main>
 <div class="tabs">
-<button id="shopTab">Shop</button><button class="secondary" id="adminTab">Admin</button>
+<button id="shopTab">Shop</button>
+<button class="secondary" id="adminTab">Admin</button>
 </div>
+
 <section id="shopView">
 <div class="panel">
-<h2>Mga Produkto</h2><p class="muted">Pumili ng produkto at mag-order. Para sa delivery sa Narvacan o pickup sa Marozo.</p>
-<div id="products" class="grid"><p>Kinukuha ang mga produkto…</p></div>
+<h2>Mga Produkto</h2>
+<p class="muted">Pumili ng produkto at mag-order. Delivery sa Narvacan o pickup sa Marozo.</p>
+<div id="products" class="grid">Kinukuha ang mga produkto...</div>
 </div>
+
+<div class="panel">
+<h2>Shopping Cart</h2>
+<div id="cartSummary">Wala pang napipiling produkto.</div>
+</div>
+
 <div class="panel">
 <h2>Order Form</h2>
-<div id="cartSummary">Wala pang napipiling produkto.</div>
-<label>Pangalan</label><input id="customerName" placeholder="Buong pangalan">
-<label>Mobile number</label><input id="customerPhone" placeholder="09xxxxxxxxx">
-<label>Delivery o pickup</label><select id="fulfillment"><option value="Delivery">Delivery</option><option value="Pickup">Pickup sa Marozo, Narvacan</option></select>
-<label>Delivery address (kung delivery)</label><textarea id="address" rows="2" placeholder="Barangay, Narvacan, Ilocos Sur"></textarea>
-<label>Payment</label><select id="payment"><option>GCash</option><option>Cash on Delivery</option></select>
+<label>Pangalan</label>
+<input id="customerName" placeholder="Buong pangalan">
+<label>Mobile number</label>
+<input id="customerPhone" placeholder="09xxxxxxxxx">
+<label>Delivery o pickup</label>
+<select id="fulfillment">
+<option value="Delivery">Delivery</option>
+<option value="Pickup">Pickup sa Marozo, Narvacan</option>
+</select>
+<label>Delivery address (kung delivery)</label>
+<textarea id="address" rows="2" placeholder="Barangay, Narvacan, Ilocos Sur"></textarea>
+<label>Payment</label>
+<select id="payment">
+<option>GCash</option>
+<option>Cash on Delivery</option>
+</select>
 <p class="muted">GCash: 09458710386 — Ronaldo Supnet. I-verify ang recipient name bago magbayad. Hindi pinoproseso ng app ang GCash payment.</p>
-<label>Notes (optional)</label><textarea id="notes" rows="2"></textarea>
+<label>Notes (optional)</label>
+<textarea id="notes" rows="2"></textarea>
 <button id="submitOrder">I-submit ang order</button>
 <p id="orderMessage" class="muted"></p>
+<div id="orderResult" class="notice hidden"></div>
 </div>
+
 <div class="panel">
 <h2>Kanselahin ang Order</h2>
-<p class="muted">Ilagay ang Order Reference na natanggap mo pagkatapos mag-order. Maaari lamang magkansela habang Pending pa ang order. Panatilihing pribado ang iyong Order Reference.</p>
-<label>Order Reference</label><input id="cancelOrderId" placeholder="I-paste ang Order Reference dito">
-<label>Cancellation Code</label><input id="cancelCode" placeholder="Ilagay ang Cancellation Code">
+<p class="muted">Ilagay ang Order Reference at Cancellation Code. Maaari lamang magkansela habang Pending pa ang order.</p>
+<label>Order Reference</label>
+<input id="cancelOrderId" placeholder="I-paste ang Order Reference dito">
+<label>Cancellation Code</label>
+<input id="cancelCode" placeholder="Ilagay ang Cancellation Code">
 <button id="cancelOrderBtn" class="danger">Cancel Order</button>
 <p id="cancelMessage" class="muted"></p>
 </div>
 </section>
+
 <section id="adminView" class="hidden">
 <div class="panel" id="loginPanel">
-<h2>Admin Login</h2><p class="muted">Owner access lamang.</p>
-<label>Admin email</label><input id="adminEmail" type="email" value="Ronsupnet4@gmail.com">
-<label>Password</label><input id="adminPassword" type="password" placeholder="Ilagay ang admin password">
-<button id="loginBtn">Mag-login</button><p id="loginMessage" class="muted"></p>
+<h2>Admin Login</h2>
+<p class="muted">Owner access lamang.</p>
+<label>Admin email</label>
+<input id="adminEmail" type="email" value="Ronsupnet4@gmail.com">
+<label>Password</label>
+<input id="adminPassword" type="password" placeholder="Ilagay ang admin password">
+<button id="loginBtn">Mag-login</button>
+<p id="loginMessage" class="muted"></p>
 </div>
+
 <div id="adminPanel" class="hidden">
-<div class="panel row"><div><h2>Admin Dashboard</h2><p id="whoami" class="muted"></p></div><button class="secondary" id="logoutBtn">Logout</button></div>
+<div class="panel">
+<div class="row">
+<div><h2>Admin Dashboard</h2><p id="whoami" class="muted"></p></div>
+<button class="secondary" id="logoutBtn">Logout</button>
+</div>
+<div class="summary">
+<div>Products<strong id="countProducts">0</strong></div>
+<div>Total Stock<strong id="totalStock">0</strong></div>
+<div>Sold Items<strong id="totalSold">0</strong></div>
+<div>Low Stock<strong id="lowStock">0</strong></div>
+</div>
+</div>
+
 <div class="two">
 <div class="panel">
-<h2>Manage Products</h2><input id="productId" type="hidden">
-<label>Product name</label><input id="pName" placeholder="Hal. JL'S Dishwashing Liquid">
-<label>Category</label><input id="pCategory" placeholder="Dishwashing Liquid">
-<label>Price (₱)</label><input id="pPrice" type="number" min="0" step="0.01">
- <label>Stock Quantity</label>
- <input id="pStock" type="number" min="0" step="1" placeholder="Ilang piraso ang available">
-<label>Product picture</label><input id="pImage" type="file" accept="image/*">
-<p class="muted">Pumili ng larawan mula sa Gallery. Awtomatikong liliitan ang image para magkasya sa Firestore.</p>
+<h2 id="productFormTitle">Manage Products</h2>
+<input id="productId" type="hidden">
+<label>Product name</label>
+<input id="pName" placeholder="Hal. JL'S Dishwashing Liquid">
+<label>Category</label>
+<select id="pCategory">
+<option>Dishwashing Liquid</option>
+<option>Fabric Conditioner</option>
+<option>Shampoo</option>
+<option>Lotion</option>
+<option>Handwash</option>
+<option>Whitening Soap</option>
+<option>Perfume</option>
+<option>Deodorant</option>
+<option>Toothpaste</option>
+<option>Other Products</option>
+</select>
+<label>Price (₱)</label>
+<input id="pPrice" type="number" min="0" step="0.01">
+<label>Stock Quantity</label>
+<input id="pStock" type="number" min="0" step="1" placeholder="Ilang piraso ang available">
+<label>Product picture</label>
+<input id="pImage" type="file" accept="image/*">
+<p class="muted">Pumili ng larawan mula sa Gallery. Awtomatikong liliitan ang image.</p>
 <img id="imagePreview" class="hidden" style="max-width:130px;max-height:130px;object-fit:contain">
-<label>Image URL (optional)</label><input id="pImageUrl" placeholder="Kung may naka-host nang larawan">
-<label>Description</label><textarea id="pDescription" rows="2"></textarea>
-<div class="row"><button id="saveProduct">I-save ang produkto</button><button class="secondary" id="clearProduct">Clear</button></div>
+<label>Image URL (optional)</label>
+<input id="pImageUrl" placeholder="Kung may naka-host nang larawan">
+<label>Description</label>
+<textarea id="pDescription" rows="2"></textarea>
+<div class="row">
+<button id="saveProduct">I-save ang produkto</button>
+<button class="secondary" id="clearProduct">Clear</button>
+</div>
 <p id="productMessage" class="muted"></p>
 </div>
-<div class="panel"><h2>Product List</h2><div id="adminProducts">Loading…</div></div>
+
+<div class="panel">
+<h2>Product List / Inventory</h2>
+<div id="adminProducts">Loading...</div>
 </div>
-<div class="panel"><h2>Customer Orders</h2><div id="orders">Loading…</div></div>
+</div>
+
+<div class="panel">
+<h2>Customer Orders</h2>
+<button id="refreshOrders" class="secondary">Refresh Orders</button>
+<div id="orders">Loading...</div>
+</div>
 </div>
 </section>
-Welcome to JL'S ONLINE SHOP! Your online shopping destination
-</main>
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { getFirestore, collection, addDoc, getDocs, doc, setDoc, deleteDoc, query, orderBy, serverTimestamp, updateDoc, runTransaction } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-const firebaseConfig = {
+<div id="printArea" class="hidden"></div>
+</main>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import {getFirestore,collection,addDoc,getDocs,getDoc,doc,setDoc,deleteDoc,query,orderBy,serverTimestamp,runTransaction} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const firebaseConfig={
  apiKey:"AIzaSyBUSU9wjmkpe02RgPT0y9VnU3mp3lzLFoM",
  authDomain:"jl-s-home-care-products.firebaseapp.com",
  projectId:"jl-s-home-care-products",
@@ -104,147 +198,185 @@ const firebaseConfig = {
  appId:"1:473273881513:web:a1755a5b99d4199aa16ab8",
  measurementId:"G-5TD3KQ1F0R"
 };
-const ADMIN_UID = "bt152Ri257PlK6I3DOq37FqMkz02";
-const app=initializeApp(firebaseConfig), auth=getAuth(app), db=getFirestore(app);
-let cart=[], productsCache=[];
+
+const ADMIN_UID="bt152Ri257PlK6I3DOq37FqMkz02";
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
 const $=id=>document.getElementById(id);
 const money=n=>"₱"+Number(n||0).toFixed(2);
-function show(view){$("shopView").classList.toggle("hidden",view!=="shop");$("adminView").classList.toggle("hidden",view!=="admin")}
-$("shopTab").onclick=()=>show("shop");$("adminTab").onclick=()=>show("admin");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+let cart=[];
+let productsCache=[];
+let selectedImage="";
+
+function show(view){
+ $("shopView").classList.toggle("hidden",view!=="shop");
+ $("adminView").classList.toggle("hidden",view!=="admin");
+}
+$("shopTab").onclick=()=>show("shop");
+$("adminTab").onclick=()=>show("admin");
+
+function renderCart(){
+ const grouped={};
+ cart.forEach(p=>{
+  if(!grouped[p.id])grouped[p.id]={...p,qty:0};
+  grouped[p.id].qty++;
+ });
+ const items=Object.values(grouped);
+ const total=items.reduce((s,p)=>s+p.price*p.qty,0);
+
+ $("cartSummary").innerHTML=items.length?
+ items.map(p=>`
+ <div class="row">
+ <span>${esc(p.name)} × ${p.qty} — ${money(p.price*p.qty)}</span>
+ <span>
+ <button class="secondary" data-minus="${p.id}">−</button>
+ <button class="secondary" data-plus="${p.id}">+</button>
+ </span>
+ </div>`).join("")+
+ `<p><b>Total: ${money(total)}</b></p>
+ <button class="danger" id="clearCart">Alisin lahat</button>`:
+ "Wala pang napipiling produkto.";
+
+ document.querySelectorAll("[data-minus]").forEach(b=>b.onclick=()=>{
+  const i=cart.findIndex(p=>p.id===b.dataset.minus);
+  if(i>=0)cart.splice(i,1);
+  renderCart();
+ });
+ document.querySelectorAll("[data-plus]").forEach(b=>b.onclick=()=>{
+  const p=productsCache.find(x=>x.id===b.dataset.plus);
+  const count=cart.filter(x=>x.id===b.dataset.plus).length;
+  if(p&&count<Number(p.stock||0)){cart.push(p);renderCart();}
+  else alert("Hindi sapat ang available stock.");
+ });
+ if($("clearCart"))$("clearCart").onclick=()=>{cart=[];renderCart();};
+}
+
 async function loadProducts(){
  try{
-  const snap=await getDocs(collection(db,"products")); productsCache=snap.docs.map(d=>({id:d.id,...d.data()}));
-$("products").innerHTML=productsCache.length?productsCache.map(p=>`
- <article class="product">
-  <img src="${p.image||""}" alt="">
-  <h3>${esc(p.name||"Product")}</h3>
-  <div class="muted">${esc(p.category||"")}</div>
-  <div class="price">${money(p.price)}</div>
-  <p>Available Stock: <b>${Number(p.stock||0)}</b></p>
-  <button data-add="${p.id}" ${Number(p.stock||0)<=0?"disabled":""}>
-   ${Number(p.stock||0)<=0?"Out of Stock":"Idagdag sa order"}
-  </button>
- </article>
-`).join(""):"<p>Wala pang produkto. Admin ay maaaring magdagdag.</p>";
+  const snap=await getDocs(collection(db,"products"));
+  productsCache=snap.docs.map(d=>({id:d.id,...d.data()}));
 
-document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{
- const p=productsCache.find(x=>x.id===b.dataset.add);
- if(!p)return;
+  $("products").innerHTML=productsCache.length?
+  productsCache.map(p=>`
+   <article class="product">
+    ${p.image?`<img src="${p.image}" alt="${esc(p.name)}">`:""}
+    <h3>${esc(p.name||"Product")}</h3>
+    <div class="muted">${esc(p.category||"")}</div>
+    <p>${esc(p.description||"")}</p>
+    <div class="price">${money(p.price)}</div>
+    <p>Available Stock: <b>${Number(p.stock||0)}</b></p>
+    <button data-add="${p.id}" ${Number(p.stock||0)<=0?"disabled":""}>
+     ${Number(p.stock||0)<=0?"Out of Stock":"Idagdag sa cart"}
+    </button>
+   </article>`).join(""):
+  "<p>Wala pang produkto.</p>";
 
- const current=cart.filter(x=>x.id===p.id).length;
+  document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{
+   const p=productsCache.find(x=>x.id===b.dataset.add);
+   if(!p)return;
+   const count=cart.filter(x=>x.id===p.id).length;
+   if(count>=Number(p.stock||0)){
+    alert("Hanggang "+Number(p.stock||0)+" lamang ang available na stock.");
+    return;
+   }
+   cart.push(p);
+   renderCart();
+  });
 
- if(current>=Number(p.stock||0)){
-  alert("Pasensya na, hanggang "+Number(p.stock||0)+" lang ang available na stock.");
-  return;
- }
-
- cart.push(p);
- renderCart();
-});
- const p=productsCache.find(x=>x.id===b.dataset.add);
- if(!p)return;
- const current=cart.filter(x=>x.id===p.id).length;
- if(current>=Number(p.stock||0)){
-  alert("Pasensya na, hanggang "+Number(p.stock||0)+" lang ang available na stock.");
-  return;
- }
- cart.push(p);
- renderCart();
-});
   renderAdminProducts();
- }catch(e){$("products").innerHTML="<p>Hindi makuha ang products. Suriin ang Firestore rules at internet.</p>";}
-}
-function renderCart(){$("cartSummary").innerHTML=cart.length?cart.map(p=>`${esc(p.name)} — ${money(p.price)}`).join("<br>")+`<p><b>Total: ${money(cart.reduce((s,p)=>s+Number(p.price||0),0))}</b></p><button class="secondary" id="clearCart">Alisin lahat</button>`:"Wala pang napipiling produkto.";if($("clearCart"))$("clearCart").onclick=()=>{cart=[];renderCart();};}
-$("submitOrder").onclick=async()=>{
- if(!cart.length)return $("orderMessage").textContent="Pumili muna ng produkto.";
- const name=$("customerName").value.trim(),phone=$("customerPhone").value.trim();
- if(!name||!phone)return $("orderMessage").textContent="Ilagay ang pangalan at mobile number.";
- const cancellationCode=crypto.randomUUID();
- const order={customerName:name,customerPhone:phone,cancellationCode,items:cart.map(p=>({productId:p.id,name:p.name,price:Number(p.price||0)})),total:cart.reduce((s,p)=>s+Number(p.price||0),0),fulfillment:$("fulfillment").value,address:$("address").value.trim(),payment:$("payment").value,notes:$("notes").value.trim(),status:"Pending",createdAt:serverTimestamp()};
- 
-try {
-  const ref = await addDoc(collection(db, "orders"), order);
-
-  $("orderMessage").innerHTML = `
-    <div style="padding:12px;border:1px solid #198754;border-radius:10px;margin-top:10px">
-      <h3>Matagumpay na naipasa ang order!</h3>
-      <p><b>Order Reference:</b></p>
-      <input id="savedOrderRef" value="${ref.id}" readonly style="width:100%;padding:10px">
-      <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('savedOrderRef').value).then(()=>alert('Copied!'))">Copy Order Reference</button>
-      <p><b>Cancellation Code:</b></p>
-      <input id="savedCancelCode" value="${cancellationCode}" readonly style="width:100%;padding:10px">
-      <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('savedCancelCode').value).then(()=>alert('Copied!'))">Copy Cancellation Code</button>
-      <p>Itago ang dalawang code para makapag-cancel ng order.</p>
-    </div>
-  `;
-
-  cart = [];
-  renderCart();
-
-} catch(e) {
-  $("orderMessage").textContent = "Hindi naipasa ang order: " + e.message;
-}
-};
-
-$("cancelOrderBtn").onclick=async()=>{
- const id=$("cancelOrderId").value.trim(),code=$("cancelCode").value.trim();
- if(!id||!code)return $("cancelMessage").textContent="Ilagay ang Order Reference at Cancellation Code.";
- if(!confirm("Sigurado ka bang gusto mong kanselahin ang order na ito?"))return;
- $("cancelOrderBtn").disabled=true;
- try{
-  await updateDoc(doc(db,"orders",id),{status:"Cancelled",cancellationCode:code});
-  $("cancelMessage").textContent="Nakansela na ang order.";
-  $("cancelOrderId").value="";$("cancelCode").value="";
  }catch(e){
-  $("cancelMessage").textContent="Hindi nakansela. Maaaring mali ang reference, hindi na Pending ang order, o hindi pa naa-update ang Firebase rules.";
- }finally{$("cancelOrderBtn").disabled=false;}
-};
-$("loginBtn").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("adminEmail").value.trim(),$("adminPassword").value);$("loginMessage").textContent="Login successful.";}catch(e){$("loginMessage").textContent="Hindi makapag-login. Suriin ang email/password at Firebase settings.";}};
-$("logoutBtn").onclick=()=>signOut(auth);
-onAuthStateChanged(auth,user=>{
- const ok=!!user&&user.uid===ADMIN_UID;
- $("loginPanel").classList.toggle("hidden",ok);$("adminPanel").classList.toggle("hidden",!ok);
- if(user&&!ok){$("loginMessage").textContent="Walang admin permission para sa account na ito.";signOut(auth);}
- if(ok){$("whoami").textContent=user.email;loadOrders();}
-});
-function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+  $("products").innerHTML="<p>Hindi makuha ang products: "+esc(e.message)+"</p>";
+ }
+}
+
 function renderAdminProducts(){
- $("adminProducts").innerHTML=productsCache.length?productsCache.map(p=>`
+ const total=productsCache.reduce((s,p)=>s+Number(p.stock||0),0);
+ const sold=productsCache.reduce((s,p)=>s+Number(p.sold||0),0);
+ const low=productsCache.filter(p=>Number(p.stock||0)<=5).length;
+
+ $("countProducts").textContent=productsCache.length;
+ $("totalStock").textContent=total;
+ $("totalSold").textContent=sold;
+ $("lowStock").textContent=low;
+
+ $("adminProducts").innerHTML=productsCache.length?
+ productsCache.map(p=>`
   <div class="order">
    <b>${esc(p.name)}</b> — ${money(p.price)}
-   <p>Available Stock: <b>${Number(p.stock||0)}</b> piraso</p>
-   <p>Sold: <b>${Number(p.sold||0)}</b> piraso</p>
-   ${Number(p.stock||0)<=5?'<p style="color:red;font-weight:bold">⚠️ LOW STOCK!</p>':''}
-   <div class="row">
-    <button class="secondary" data-edit="${p.id}">Edit</button>
-    <button class="danger" data-del="${p.id}">Delete</button>
-   </div>
-  </div>
- `).join(""):"Wala pang produkto.";
+   <p>Available Stock: <b>${Number(p.stock||0)}</b></p>
+   <p>Sold: <b>${Number(p.sold||0)}</b></p>
+   ${Number(p.stock||0)<=5?'<p style="color:#b45309;font-weight:bold">⚠ LOW STOCK!</p>':""}
+   <button class="secondary" data-edit="${p.id}">Edit</button>
+   <button class="danger" data-del="${p.id}">Delete</button>
+  </div>`).join(""):
+ "Wala pang produkto.";
 
  document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{
   const p=productsCache.find(x=>x.id===b.dataset.edit);
   if(!p)return;
   $("productId").value=p.id;
   $("pName").value=p.name||"";
-  $("pCategory").value=p.category||"";
-  $("pPrice").value=p.price||"";
+  $("pCategory").value=p.category||"Other Products";
+  $("pPrice").value=p.price??"";
   $("pStock").value=p.stock??0;
   $("pDescription").value=p.description||"";
   $("pImageUrl").value=p.image||"";
-  $("imagePreview").src=p.image||"";
-  $("imagePreview").classList.toggle("hidden",!p.image);
+  selectedImage=p.image||"";
+  $("imagePreview").src=selectedImage;
+  $("imagePreview").classList.toggle("hidden",!selectedImage);
+  $("productFormTitle").textContent="Edit Product";
+  window.scrollTo({top:0,behavior:"smooth"});
  });
 
  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{
-  if(confirm("Burahin ang produktong ito?")){
+  if(!confirm("Burahin ang produktong ito?"))return;
+  try{
    await deleteDoc(doc(db,"products",b.dataset.del));
    await loadProducts();
-  }
+  }catch(e){alert("Hindi nabura: "+e.message);}
  });
 }
 
-let selectedImage="";
+function clearProduct(){
+ $("productId").value="";
+ $("pName").value="";
+ $("pCategory").value="Dishwashing Liquid";
+ $("pPrice").value="";
+ $("pStock").value="";
+ $("pDescription").value="";
+ $("pImage").value="";
+ $("pImageUrl").value="";
+ $("imagePreview").src="";
+ $("imagePreview").classList.add("hidden");
+ $("productFormTitle").textContent="Manage Products";
+ selectedImage="";
+}
+$("clearProduct").onclick=clearProduct;
+
+function compressImage(file){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onerror=reject;
+  reader.onload=()=>{
+   const img=new Image();
+   img.onerror=reject;
+   img.onload=()=>{
+    const max=500;
+    const scale=Math.min(1,max/Math.max(img.width,img.height));
+    const canvas=document.createElement("canvas");
+    canvas.width=Math.round(img.width*scale);
+    canvas.height=Math.round(img.height*scale);
+    canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+    resolve(canvas.toDataURL("image/jpeg",.65));
+   };
+   img.src=reader.result;
+  };
+  reader.readAsDataURL(file);
+ });
+}
 
 $("pImage").onchange=async e=>{
  const file=e.target.files[0];
@@ -258,43 +390,23 @@ $("pImage").onchange=async e=>{
  }
 };
 
-function compressImage(file){
- return new Promise((resolve,reject)=>{
-  const reader=new FileReader();
-  reader.onerror=reject;
-  reader.onload=()=>{
-   const img=new Image();
-   img.onerror=reject;
-   img.onload=()=>{
-    const max=500;
-    const scale=Math.min(1,max/Math.max(img.width,img.height));
-    const c=document.createElement("canvas");
-    c.width=Math.round(img.width*scale);
-    c.height=Math.round(img.height*scale);
-    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-    resolve(c.toDataURL("image/jpeg",.65));
-   };
-   img.src=reader.result;
-  };
-  reader.readAsDataURL(file);
- });
-}
-
 $("saveProduct").onclick=async()=>{
  const name=$("pName").value.trim();
  const price=Number($("pPrice").value);
  const stock=Number($("pStock").value);
 
- if(!name||!Number.isFinite(price)||price<0||!Number.isInteger(stock)||stock<0){
+ if(!name||$("pPrice").value===""||$("pStock").value===""||
+ price<0||!Number.isFinite(price)||stock<0||!Number.isInteger(stock)){
   $("productMessage").textContent="Ilagay ang pangalan, tamang presyo at stock quantity.";
   return;
  }
 
+ const id=$("productId").value;
  const image=selectedImage||$("pImageUrl").value.trim();
 
  const data={
   name,
-  category:$("pCategory").value.trim(),
+  category:$("pCategory").value,
   price,
   stock,
   image,
@@ -302,286 +414,301 @@ $("saveProduct").onclick=async()=>{
   updatedAt:serverTimestamp()
  };
 
+ $("saveProduct").disabled=true;
  try{
-  const id=$("productId").value||crypto.randomUUID();
-  await setDoc(doc(db,"products",id),data,{merge:true});
+  if(id){
+   await setDoc(doc(db,"products",id),data,{merge:true});
+  }else{
+   await addDoc(collection(db,"products"),{
+    ...data,sold:0,createdAt:serverTimestamp()
+   });
+  }
   $("productMessage").textContent="Nai-save ang produkto.";
   clearProduct();
   await loadProducts();
  }catch(e){
   $("productMessage").textContent="Hindi na-save: "+e.message;
+ }finally{
+  $("saveProduct").disabled=false;
  }
 };
 
-function clearProduct(){
- $("productId").value="";
- $("pName").value="";
- $("pCategory").value="";
- $("pPrice").value="";
- $("pStock").value="";
- $("pDescription").value="";
- $("pImage").value="";
- $("pImageUrl").value="";
- $("imagePreview").classList.add("hidden");
- selectedImage="";
-}
-
-$("clearProduct").onclick=clearProduct;
-
-async function loadOrders(){
- try{
-  const snap=await getDocs(
-   query(collection(db,"orders"),orderBy("createdAt","desc"))
-  );
-
-  $("orders").innerHTML=snap.docs.length?snap.docs.map(d=>{
-   const o=d.data();
-
-   return `<div class="order">
-    <b>${esc(o.customerName)}</b>
-    <span class="status">${esc(o.status||"Pending")}</span>
-    <p>${esc(o.customerPhone)} · ${esc(o.fulfillment)} · ${esc(o.payment)}</p>
-    <p>${(o.items||[]).map(i=>esc(i.name)+" ("+money(i.price)+")").join("<br>")}</p>
-    <b>${money(o.total)}</b>
-    <p>${esc(o.address||"Pickup")}</p>
-    <div class="row">
-     <select data-status="${d.id}">
-      <option ${o.status==="Pending"?"selected":""}>Pending</option>
-      <option ${o.status==="Confirmed"?"selected":""}>Confirmed</option>
-      <option ${o.status==="Preparing"?"selected":""}>Preparing</option>
-      <option ${o.status==="Ready for pickup"?"selected":""}>Ready for pickup</option>
-      <option ${o.status==="Out for delivery"?"selected":""}>Out for delivery</option>
-      <option ${o.status==="Completed"?"selected":""}>Completed</option>
-      <option ${o.status==="Cancelled"?"selected":""}>Cancelled</option>
-     </select>
-     <button data-update="${d.id}">Update status</button>
-    </div>
-   </div>`;
-  }).join(""):"Wala pang orders.";
-
-  document.querySelectorAll("[data-update]").forEach(b=>{
-   b.onclick=async()=>{
-    const id=b.dataset.update;
-    const status=document.querySelector([data-status="${id}"]).value;
-    b.disabled=true;
-
-    try{
-     await runTransaction(db,async(transaction)=>{
-      const orderRef=doc(db,"orders",id);
-      const orderSnap=await transaction.get(orderRef);
-
-      if(!orderSnap.exists())throw new Error("Hindi makita ang order.");
-
-      const order=orderSnap.data();
-
-      if(order.status===status)return;
-
-      if(status==="Confirmed" && order.stockDeducted!==true){
-       const quantities={};
-
-       (order.items||[]).forEach(item=>{
-        if(!item.productId)throw new Error("May produktong walang Product ID.");
-
-        const qty=Number(item.quantity||1);
-
-        if(!Number.isInteger(qty)||qty<1){
-         throw new Error("Hindi valid ang quantity ng produkto.");
-        }
-
-        quantities[item.productId]=(quantities[item.productId]||0)+qty;
-       });
-
-       const productRefs=Object.keys(quantities).map(id=>({
-        id,
-        ref:doc(db,"products",id)
-       }));
-
-       const productSnaps=[];
-
-       for(const p of productRefs){
-        productSnaps.push({
-         id:p.id,
-         ref:p.ref,
-         snap:await transaction.get(p.ref)
-        });
-       }
-
-       for(const p of productSnaps){
-        if(!p.snap.exists()){
-         throw new Error("Hindi makita ang produkto sa inventory.");
-        }
-
-        const data=p.snap.data();
-        const stock=Number(data.stock||0);
-        const qty=quantities[p.id];
-
-        if(stock<qty){
-         throw new Error("Kulang ang stock ng "+(data.name||"produkto")+". Available: "+stock);
-        }
-
-        transaction.update(p.ref,{
-         stock:stock-qty,
-         sold:Number(data.sold||0)+qty,
-         updatedAt:serverTimestamp()
-        });
-       }
-
-       transaction.update(orderRef,{
-        status:"Confirmed",
-        stockDeducted:true,
-        stockDeductedAt:serverTimestamp()
-       });
-
-      }else{
-       transaction.update(orderRef,{status});
-      }
-     });
-
-     await loadOrders();
-     await loadProducts();
-
-    }catch(e){
-     alert("Hindi na-update ang order: "+e.message);
-     b.disabled=false;
-    }
-   };
-  });
-
- }catch(e){
-  $("orders").textContent="Hindi makuha ang orders: "+e.message;
+$("submitOrder").onclick=async()=>{
+ if(!cart.length){
+  $("orderMessage").textContent="Pumili muna ng produkto.";
+  return;
  }
-}
-
-loadProducts();
+ const name=$("customerName").value.trim();
+ const phone=$("customerPhone").value.trim();
+ if(!name||!phone){
+  $("orderMessage").textContent="Ilagay ang pangalan at mobile number.";
+  return;
  }
+ if($("fulfillment").value==="Delivery"&&!$("address").value.trim()){
+  $("orderMessage").textContent="Ilagay ang delivery address.";
+  return;
+ }
+
+ const grouped={};
+ cart.forEach(p=>{
+  if(!grouped[p.id])grouped[p.id]={productId:p.id,name:p.name,price:Number(p.price||0),quantity:0};
+  grouped[p.id].quantity++;
  });
-}
- $("adminProducts").innerHTML=productsCache.length?productsCache.map(p=>`<div class="order"><b>${esc(p.name)}</b> — ${money(p.price)}<div class="row"><button class="secondary" data-edit="${p.id}">Edit</button><button class="danger" data-del="${p.id}">Delete</button></div></div>`).join(""):"Wala pang produkto.";
- document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{const p=productsCache.find(x=>x.id===b.dataset.edit);$("productId").value=p.id;$
-179
-180
-181
-182
-("pName").value=p.name||"";$("pCategory").value=p.category||"";$("pPrice").value=p.price||"";$("pStock").value=p.stock??0;$("pDescription").value=p.description||"";$("pImageUrl").value=p.image||"";$("imagePreview").src=p.image||"";$("imagePreview").classList.toggle("hidden",!p.image);});
- document.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(confirm("Burahin ang produktong ito?")){await deleteDoc(doc(db,"products",b.dataset.del));await loadProducts();}});
-}
-let selectedImage="";
-$("pImage").onchange=async e=>{const file=e.target.files[0];if(!file)return;try{selectedImage=await compressImage(file);$("imagePreview").src=selectedImage;$("imagePreview").classList.remove("hidden");}catch(err){$("productMessage").textContent="Hindi mabasa ang larawan.";}}
-function compressImage(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=reject;reader.onload=()=>{const img=new Image();img.onerror=reject;img.onload=()=>{const max=500,scale=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext("2d").drawImage(img,0,0,c.width,c.height);resolve(c.toDataURL("image/jpeg",.65));};img.src=reader.result;};reader.readAsDataURL(file);});}
-$("saveProduct").onclick=async()=>{
- const name=$("pName").value.trim(),price=Number($("pPrice").value),stock=Number($("pStock").value);
- if(!name||!Number.isFinite(price)||price<0)return $("productMessage").textContent="Ilagay ang pangalan at tamang presyo.";
- const image=selectedImage||$("pImageUrl").value.trim();
- const data={name,category:$("pCategory").value.trim(),price,stock,image,description:$("pDescription").value.trim(),updatedAt:serverTimestamp()};
- try{const id=$("productId").value||crypto.randomUUID();await setDoc(doc(db,"products",id),data,{merge:true});$("productMessage").textContent="Nai-save ang produkto.";clearProduct();await loadProducts();}catch(e){$("productMessage").textContent="Hindi na-save: "+e.message;}
-};
-function clearProduct(){$("productId").value="";$("pName").value="";$("pCategory").value="";$("pPrice").value="";$("pStock").value="";$("pDescription").value="";$("pImage").value="";$("pImageUrl").value="";$("imagePreview").classList.add("hidden");selectedImage="";}
-$("clearProduct").onclick=clearProduct;
-async function loadOrders(){
- try{
-  const snap=await getDocs(
-   query(collection(db,"orders"),orderBy("createdAt","desc"))
-  );
+ const items=Object.values(grouped);
+ const total=items.reduce((s,p)=>s+p.price*p.quantity,0);
+ const cancellationCode=crypto.randomUUID();
 
+ $("submitOrder").disabled=true;
+ try{
+  const ref=await addDoc(collection(db,"orders"),{
+   customerName:name,
+   customerPhone:phone,
+   cancellationCode,
+   items,
+   total,
+   fulfillment:$("fulfillment").value,
+   address:$("address").value.trim(),
+   payment:$("payment").value,
+   notes:$("notes").value.trim(),
+   status:"Pending",
+   createdAt:serverTimestamp()
+  });
+
+  $("orderResult").classList.remove("hidden");
+  $("orderResult").innerHTML=`
+   <h3>Matagumpay na naipasa ang order!</h3>
+   <p><b>Order Reference</b></p>
+   <input id="resultRef" readonly value="${esc(ref.id)}">
+   <button id="copyRef" class="secondary">Copy Order Reference</button>
+   <p><b>Cancellation Code</b></p>
+   <input id="resultCode" readonly value="${esc(cancellationCode)}">
+   <button id="copyCode" class="secondary">Copy Cancellation Code</button>
+   <p>Itago ang dalawang code. Huwag ibahagi sa ibang tao.</p>
+  `;
+  $("copyRef").onclick=()=>navigator.clipboard?.writeText(ref.id).then(()=>alert("Copied!"));
+  $("copyCode").onclick=()=>navigator.clipboard?.writeText(cancellationCode).then(()=>alert("Copied!"));
+
+  $("orderMessage").textContent="Natanggap ang order. Pending pa ito.";
+  cart=[];
+  renderCart();
+  $("customerName").value="";
+  $("customerPhone").value="";
+  $("address").value="";
+  $("notes").value="";
+ }catch(e){
+  $("orderMessage").textContent="Hindi naipasa ang order: "+e.message;
+ }finally{
+  $("submitOrder").disabled=false;
+ }
+};
+
+$("cancelOrderBtn").onclick=async()=>{
+ const id=$("cancelOrderId").value.trim();
+ const code=$("cancelCode").value.trim();
+ if(!id||!code){
+  $("cancelMessage").textContent="Ilagay ang Order Reference at Cancellation Code.";
+  return;
+ }
+ if(!confirm("Sigurado ka bang gusto mong kanselahin ang order?"))return;
+
+ $("cancelOrderBtn").disabled=true;
+ try{
+  await runTransaction(db,async tx=>{
+   const ref=doc(db,"orders",id);
+   const snap=await tx.get(ref);
+   if(!snap.exists())throw Error("Hindi makita ang order.");
+   const data=snap.data();
+   if(data.status!=="Pending")throw Error("Pending orders lamang ang maaaring kanselahin.");
+   if(data.cancellationCode!==code)throw Error("Mali ang Cancellation Code.");
+   tx.update(ref,{status:"Cancelled"});
+  });
+  $("cancelMessage").textContent="Nakansela na ang order.";
+  $("cancelOrderId").value="";
+  $("cancelCode").value="";
+ }catch(e){
+  $("cancelMessage").textContent=e.message;
+ }finally{
+  $("cancelOrderBtn").disabled=false;
+ }
+};
+
+$("loginBtn").onclick=async()=>{
+ $("loginMessage").textContent="Sinusubukang mag-login...";
+ try{
+  await signInWithEmailAndPassword(auth,$("adminEmail").value.trim(),$("adminPassword").value);
+  $("loginMessage").textContent="Login successful.";
+ }catch(e){
+  $("loginMessage").textContent="Hindi makapag-login. Suriin ang email at password.";
+ }
+};
+$("logoutBtn").onclick=()=>signOut(auth);
+
+onAuthStateChanged(auth,user=>{
+ const ok=!!user&&user.uid===ADMIN_UID;
+ $("loginPanel").classList.toggle("hidden",ok);
+ $("adminPanel").classList.toggle("hidden",!ok);
+ if(user&&!ok){
+  $("loginMessage").textContent="Walang admin permission para sa account na ito.";
+  signOut(auth);
+  return;
+ }
+ if(ok){
+  $("whoami").textContent=user.email||"Admin";
+  loadOrders();
+  loadProducts();
+ }
+});
+
+async function loadOrders(){
+ if(!auth.currentUser||auth.currentUser.uid!==ADMIN_UID)return;
+ $("orders").textContent="Kinukuha ang orders...";
+ try{
+  const snap=await getDocs(query(collection(db,"orders"),orderBy("createdAt","desc")));
   $("orders").innerHTML=snap.docs.length?snap.docs.map(d=>{
    const o=d.data();
-
-   return `<div class="order">
-    <b>${esc(o.customerName)}</b>
+   const date=o.createdAt?.toDate?o.createdAt.toDate().toLocaleString():"";
+   const items=o.items||[];
+   return `
+   <div class="order">
+    <b>${esc(o.customerName||"Customer")}</b>
     <span class="status">${esc(o.status||"Pending")}</span>
-    <p>${esc(o.customerPhone)} · ${esc(o.fulfillment)} · ${esc(o.payment)}</p>
-    <p>${(o.items||[]).map(i=>esc(i.name)+" ("+money(i.price)+")").join("<br>")}</p>
-    <b>${money(o.total)}</b>
-    <p>${esc(o.address||"Pickup")}</p>
-    <div class="row">
-     <select data-status="${d.id}">
-      <option ${o.status==="Pending"?"selected":""}>Pending</option>
-      <option ${o.status==="Confirmed"?"selected":""}>Confirmed</option>
-      <option ${o.status==="Preparing"?"selected":""}>Preparing</option>
-      <option ${o.status==="Ready for pickup"?"selected":""}>Ready for pickup</option>
-      <option ${o.status==="Out for delivery"?"selected":""}>Out for delivery</option>
-      <option ${o.status==="Completed"?"selected":""}>Completed</option>
-      <option ${o.status==="Cancelled"?"selected":""}>Cancelled</option>
-     </select>
-     <button data-update="${d.id}">Update status</button>
-    </div>
+    <p>Order Reference: ${esc(d.id)}</p>
+    <p>Mobile: ${esc(o.customerPhone||"")}</p>
+    <p>${esc(o.fulfillment||"")} — ${esc(o.payment||"")}</p>
+    <p>Address: ${esc(o.address||"")}</p>
+    <p>${items.map(i=>`${esc(i.name)} × ${Number(i.quantity||1)} — ${money(Number(i.price||0)*Number(i.quantity||1))}`).join("<br>")}</p>
+    <p><b>Total: ${money(o.total)}</b></p>
+    <p>Date: ${esc(date)}</p>
+    <label>Update Status</label>
+    <select data-status="${d.id}">
+    ${["Pending","Confirmed","Preparing","Ready for pickup","Out for delivery","Completed","Cancelled"].map(s=>`<option ${o.status===s?"selected":""}>${s}</option>`).join("")}
+    </select>
+    <button data-update="${d.id}">Update Status</button>
+    <button class="secondary" data-receipt="${d.id}">Print Receipt</button>
    </div>`;
   }).join(""):"Wala pang orders.";
 
   document.querySelectorAll("[data-update]").forEach(b=>{
-   b.onclick=async()=>{
-    const id=b.dataset.update;
-    const status=document.querySelector([data-status="${id}"]).value;
-    b.disabled=true;
-
-    try{
-     await runTransaction(db,async(transaction)=>{
-      const orderRef=doc(db,"orders",id);
-      const orderSnap=await transaction.get(orderRef);
-      if(!orderSnap.exists())throw new Error("Hindi makita ang order.");
-
-      const order=orderSnap.data();
-      if(order.status===status)return;
-
-      if(status==="Confirmed" && order.status!=="Confirmed" && order.stockDeducted!==true){
-       const quantities={};
-
-       (order.items||[]).forEach(item=>{
-        if(!item.productId)throw new Error("May produktong walang Product ID.");
-        const qty=Number(item.quantity||1);
-        quantities[item.productId]=(quantities[item.productId]||0)+qty;
-       });
-
-       const productRefs=Object.keys(quantities).map(id=>({
-        id,ref:doc(db,"products",id)
-       }));
-
-       const productSnaps=[];
-       for(const p of productRefs){
-        productSnaps.push({
-         id:p.id,ref:p.ref,snap:await transaction.get(p.ref)
-        });
-       }
-
-       for(const p of productSnaps){
-        if(!p.snap.exists())throw new Error("Hindi makita ang produkto sa inventory.");
-
-        const data=p.snap.data();
-        const stock=Number(data.stock||0);
-        const qty=quantities[p.id];
-
-        if(stock<qty)throw new Error("Kulang ang stock ng "+(data.name||"produkto")+". Available: "+stock);
-
-        transaction.update(p.ref,{
-         stock:stock-qty,
-         sold:Number(data.sold||0)+qty,
-         updatedAt:serverTimestamp()
-        });
-       }
-
-       transaction.update(orderRef,{
-        status:"Confirmed",
-        stockDeducted:true,
-        stockDeductedAt:serverTimestamp()
-       });
-      }else{
-       transaction.update(orderRef,{status});
-      }
-     });
-
-     await loadOrders();
-     await loadProducts();
-    }catch(e){
-     alert("Hindi na-update ang order: "+e.message);
-     b.disabled=false;
-    }
-   };
+   b.onclick=()=>updateOrder(b.dataset.update);
   });
-
+  document.querySelectorAll("[data-receipt]").forEach(b=>{
+   b.onclick=()=>printReceipt(b.dataset.receipt);
+  });
  }catch(e){
   $("orders").textContent="Hindi makuha ang orders: "+e.message;
  }
 }
+
+async function updateOrder(id){
+ const select=document.querySelector(`[data-status="${id}"]`);
+ if(!select)return;
+ const status=select.value;
+
+ try{
+  await runTransaction(db,async tx=>{
+   const orderRef=doc(db,"orders",id);
+   const orderSnap=await tx.get(orderRef);
+   if(!orderSnap.exists())throw Error("Hindi makita ang order.");
+
+   const order=orderSnap.data();
+   if(order.status===status)return;
+
+   if(status==="Confirmed"&&order.stockDeducted!==true){
+    const quantities={};
+    (order.items||[]).forEach(item=>{
+     if(!item.productId)throw Error("May lumang item na walang Product ID.");
+     const qty=Number(item.quantity||1);
+     if(!Number.isInteger(qty)||qty<1)throw Error("Invalid product quantity.");
+     quantities[item.productId]=(quantities[item.productId]||0)+qty;
+    });
+
+    const ids=Object.keys(quantities);
+    const refs=ids.map(pid=>doc(db,"products",pid));
+    const snaps=[];
+
+    for(let i=0;i<refs.length;i++){
+     snaps.push(await tx.get(refs[i]));
+    }
+
+    for(let i=0;i<refs.length;i++){
+     if(!snaps[i].exists())throw Error("Hindi makita ang produkto sa inventory.");
+     const p=snaps[i].data();
+     const qty=quantities[ids[i]];
+     if(Number(p.stock||0)<qty){
+      throw Error("Kulang ang stock ng "+(p.name||ids[i])+". Available: "+Number(p.stock||0));
+     }
+    }
+
+    for(let i=0;i<refs.length;i++){
+     const p=snaps[i].data();
+     const qty=quantities[ids[i]];
+     tx.update(refs[i],{
+      stock:Number(p.stock||0)-qty,
+      sold:Number(p.sold||0)+qty,
+      updatedAt:serverTimestamp()
+     });
+    }
+
+    tx.update(orderRef,{
+     status:"Confirmed",
+     stockDeducted:true,
+     stockDeductedAt:serverTimestamp()
+    });
+   }else{
+    tx.update(orderRef,{status});
+   }
+  });
+
+  await loadOrders();
+  await loadProducts();
+ }catch(e){
+  alert("Hindi na-update ang order: "+e.message);
+ }
+}
+
+async function printReceipt(id){
+ try{
+  const snap=await getDoc(doc(db,"orders",id));
+  if(!snap.exists())throw Error("Hindi makita ang order.");
+  const o=snap.data();
+  const items=o.items||[];
+  const date=o.createdAt?.toDate?o.createdAt.toDate().toLocaleString():new Date().toLocaleString();
+
+  $("printArea").innerHTML=`
+  <div style="font-family:Arial,sans-serif;max-width:700px;margin:auto">
+   <h2 style="text-align:center">JL'S PERSONAL AND HOME CARE PRODUCTS</h2>
+   <h3 style="text-align:center">SALE RECEIPT</h3>
+   <p style="text-align:center;font-weight:bold">INTERNAL REFERENCE COPY – NOT A BIR INVOICE</p>
+   <hr>
+   <p>Receipt / Order No.: ${esc(id)}</p>
+   <p>Date: ${esc(date)}</p>
+   <p>Customer: ${esc(o.customerName||"")}</p>
+   <p>Mobile: ${esc(o.customerPhone||"")}</p>
+   <table style="width:100%;border-collapse:collapse" border="1" cellpadding="7">
+    <tr><th>Product</th><th>Qty</th><th>Unit Price</th><th>Amount</th></tr>
+    ${items.map(i=>{
+     const qty=Number(i.quantity||1),price=Number(i.price||0);
+     return `<tr><td>${esc(i.name)}</td><td>${qty}</td><td>${money(price)}</td><td>${money(price*qty)}</td></tr>`;
+    }).join("")}
+   </table>
+   <h3 style="text-align:right">Total: ${money(o.total)}</h3>
+   <p>Amount Received: ____________________</p>
+   <p>Change: ____________________</p>
+   <br>
+   <p>Customer Signature: __________________________</p>
+   <p style="text-align:center">Thank you for shopping with us!</p>
+  </div>`;
+
+  $("printArea").classList.remove("hidden");
+  window.print();
+  $("printArea").classList.add("hidden");
+ }catch(e){
+  alert("Hindi ma-print ang receipt: "+e.message);
+ }
+}
+
+$("refreshOrders").onclick=loadOrders;
 loadProducts();
 </script>
-</body></html>
+</body>
+</html>
