@@ -407,44 +407,77 @@ async function loadProducts(){
 }  
   
 // CUSTOMER SHOP  
-function renderShop(){  
- $("shopProducts").innerHTML=products.length?  
- products.map(p=>`  
- <div class="card product">  
- ${p.image?`<img src="${p.image}">`:""}  
- <h3>${esc(p.name)}</h3>  
- <p>${esc(p.category||"")}</p>  
- <p>${esc(p.description||"")}</p>  
- <div class="price">${money(p.price)}</div>  
- <p>Stock: ${Number(p.stock||0)}</p>  
- <button onclick="addCustomerCart('${p.id}')"  
- ${Number(p.stock||0)<=0?"disabled":""}>  
- ADD TO CART  
- </button>  
- </div>  
- `).join(""):"Wala pang available products.";  
-}  
+
+function renderShop(){
+ $("shopProducts").innerHTML=products.length?
+ products.map(p=>`
+ <div class="card product">
+ ${p.image?`<img src="${p.image}">`:""}
+ <h3>${esc(p.name)}</h3>
+ <p>${esc(p.category||"")}</p>
+ <p>${esc(p.description||"")}</p>
+ <div class="price">${money(p.price)}</div>
+ <p>Available Stock: ${Number(p.stock||0)}</p>
+
+ <label>Order Quantity</label>
+ <input
+   type="number"
+   id="shopQty_${esc(p.id)}"
+   min="1"
+   max="${Number(p.stock||0)}"
+   step="1"
+   value="1"
+   ${Number(p.stock||0)<=0?"disabled":""}
+ >
+
+ <button
+   onclick="addCustomerCart('${p.id}')"
+   ${Number(p.stock||0)<=0?"disabled":""}>
+   ADD TO CART
+ </button>
+ </div>
+ `).join(""):"Wala pang available products.";
+}
+
   
-function addCustomerCart(id){  
- const p=products.find(x=>x.id===id);  
- if(!p||Number(p.stock||0)<=0)return alert("Out of stock.");  
-  
- let item=customerCart.find(x=>x.productId===id);  
-  
- if(item){  
-  if(item.qty>=Number(p.stock))return alert("Kulang ang stock.");  
-  item.qty++;  
- }else{  
-  customerCart.push({  
-   productId:id,  
-   collectionName:p._collection,  
-   name:p.name,  
-   price:Number(p.price),  
-   qty:1  
-  });  
- }  
- renderCustomerCart();  
-}  
+
+function addCustomerCart(id){
+ const p=products.find(x=>x.id===id);
+ if(!p)return alert("Product not found.");
+
+ const input=$("shopQty_"+id);
+ const qty=Number(input?.value);
+
+ if(!Number.isInteger(qty)||qty<1){
+  return alert("Ilagay ang tamang quantity.");
+ }
+
+ const stock=Number(p.stock||0);
+ const item=customerCart.find(x=>x.productId===id);
+ const currentQty=item?item.qty:0;
+
+ if(currentQty+qty>stock){
+  return alert("Kulang ang stock. Available: "+stock);
+ }
+
+ if(item){
+  item.qty+=qty;
+ }else{
+  customerCart.push({
+   productId:id,
+   collectionName:p._collection,
+   name:p.name,
+   price:Number(p.price),
+   qty:qty
+  });
+ }
+
+ if(input)input.value=1;
+
+ renderCustomerCart();
+ alert(qty+" quantity ng "+p.name+" ang naidagdag sa cart!");
+}
+
   
 function changeCustomerQty(id,n){  
  const item=customerCart.find(x=>x.productId===id);  
