@@ -128,10 +128,11 @@ th,td{
  <h1>JL'S ONLINE SHOP</h1>  
  <p>JL'S PERSONAL AND HOME CARE PRODUCTS</p>  
  <p>Marozo, Narvacan, Ilocos Sur</p>  
-</header>  <main>  <div class="row" id="mainTabs">  
- <button onclick="showShop()">SHOP</button>  
- <button class="secondary" onclick="showAdmin()">ADMIN</button>  
-</div>  <!-- CUSTOMER SHOP -->  <section id="shopView">  <div class="panel">  
+</header>  <main>  <div class="row" id="mainTabs">
+  <button onclick="showShop()">SHOP</button>
+  <button class="secondary" onclick="showAdmin()">ADMIN</button>
+  <button class="secondary" onclick="showDailySale()">DAILY SALE</button>
+</div> <!-- CUSTOMER SHOP -->  <section id="shopView">  <div class="panel">  
 <h2>Our Products</h2>  
 <div id="shopProducts" class="grid">Loading products...</div>  
 </div>  <div class="panel">  
@@ -183,6 +184,34 @@ value="ronsupnet4@gmail.com">  <label>Password</label>
 <button onclick="login()">LOGIN</button>
 
 <p id="loginMessage"></p>  
+ [1:26 PM, 11/30/2026] Ron Cadorna Supnet: <div id="staffLoginPanel" class="panel">
+  <h2>Staff Login – DAILY SALE</h2>
+
+  <label>Staff Email</label>
+  <input id="staffEmail" type="email"
+         value="jlsdailysale@gmail.com">
+
+  <label>Password</label>
+  <input id="staffPassword" type="password">
+
+  <button onclick="staffLogin()">STAFF LOGIN</button>
+
+  <p id="staffLoginMessage"></p>
+</div>
+[1:26 PM, 11/30/2026] Ron Cadorna Supnet: <div id="staffLoginPanel" class="panel">
+  <h2>Staff Login – DAILY SALE</h2>
+
+  <label>Staff Email</label>
+  <input id="staffEmail" type="email"
+         value="jlsdailysale@gmail.com">
+
+  <label>Password</label>
+  <input id="staffPassword" type="password">
+
+  <button onclick="staffLogin()">STAFF LOGIN</button>
+
+  <p id="staffLoginMessage"></p>
+</div>
 </div>  <div id="adminPanel" class="hidden">  <div class="panel">  
 <div class="row">  
 <h2>Admin Dashboard</h2>  
@@ -360,9 +389,10 @@ firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth();  
 const db=firebase.firestore();  
   
-const ADMIN_UID="bt152Ri257PlK6I3DOq37FqMkz02";  
-const GCASH_NUMBER="09458710386";  
-const SHOP_ADDRESS="Marozo, Narvacan, Ilocos Sur";  
+const ADMIN_UID="bt152Ri257PlK6I3DOq37FqMkz02";
+const STAFF_UID="AXi0pfmTd8QYQaPiCQP7zPCC3Ia2";
+const GCASH_NUMBER="09458710386";
+const SHOP_ADDRESS="Marozo, Narvacan, Ilocos Sur";
   
 let products=[];  
 let customerCart=[];  
@@ -393,11 +423,29 @@ function getQty(i){
  return Number(i.qty??i.quantity??1);  
 }  
   
-function showShop(){  
- $("shopView").classList.remove("hidden");  
- $("adminView").classList.add("hidden");  
- $("mainTabs").classList.remove("hidden");  
-}  
+unction showShop(){
+  $("shopView").classList.remove("hidden");
+  $("adminView").classList.add("hidden");
+  $("dailySalePage").classList.add("hidden");
+  $("mainTabs").classList.remove("hidden");
+}
+
+function showAdmin(){
+  $("shopView").classList.add("hidden");
+  $("adminView").classList.remove("hidden");
+  $("dailySalePage").classList.add("hidden");
+  $("mainTabs").classList.remove("hidden");
+}
+
+function showDailySale(){
+  $("shopView").classList.add("hidden");
+  $("adminView").classList.remove("hidden");
+  $("loginPanel").classList.add("hidden");
+  $("adminPanel").classList.add("hidden");
+  $("dailySalePage").classList.add("hidden");
+  $("staffLoginPanel").classList.remove("hidden");
+  $("mainTabs").classList.remove("hidden");
+}
   
 function showAdmin(){  
  $("shopView").classList.add("hidden");  
@@ -665,30 +713,62 @@ async function login(){
   $("loginMessage").textContent="Login failed: "+e.message;  
  }  
 }  
-  
+  async function staffLogin(){
+  try{
+    const result = await auth.signInWithEmailAndPassword(
+      $("staffEmail").value.trim(),
+      $("staffPassword").value
+    );
+
+    if(result.user.uid !== STAFF_UID){
+      await auth.signOut();
+      $("staffLoginMessage").textContent =
+        "Unauthorized staff account.";
+    }
+  }catch(e){
+    $("staffLoginMessage").textContent =
+      "Staff login failed: " + e.message;
+  }
+}
 async function logout(){  
  await auth.signOut();  
  showShop();  
 }  
   
-auth.onAuthStateChanged(async user=>{  
- const ok=!!user&&user.uid===ADMIN_UID;  
-  
- $("loginPanel").classList.toggle("hidden",ok);  
- $("adminPanel").classList.toggle("hidden",!ok);  
-  
- if(user&&!ok){  
-  await auth.signOut();  
-  return;  
- }  
-  
- if(ok){  
-  $("adminInfo").textContent="Admin: "+user.email;  
-  await loadProducts();  
-  await loadOrders();  
-  await loadDashboard();  
- }  
-});  
+auth.onAuthStateChanged(async user=>{
+  const isAdmin = !!user && user.uid === ADMIN_UID;
+  const isStaff = !!user && user.uid === STAFF_UID;
+
+  if(user && !isAdmin && !isStaff){
+    await auth.signOut();
+    showShop();
+    return;
+  }
+
+  if(!user){
+    $("loginPanel").classList.remove("hidden");
+    $("adminPanel").classList.add("hidden");
+    $("dailySalePage").classList.add("hidden");
+    return;
+  }
+
+  if(isAdmin){
+    $("loginPanel").classList.add("hidden");
+    $("adminPanel").classList.remove("hidden");
+    $("adminInfo").textContent = "Admin: " + user.email;
+    await loadProducts();
+    await loadOrders();
+    await loadDashboard();
+  }
+
+  if(isStaff){
+    $("loginPanel").classList.add("hidden");
+    $("adminPanel").classList.add("hidden");
+    $("dailySalePage").classList.remove("hidden");
+    await loadProducts();
+    renderDailySale();
+  }
+});
   
 // PRODUCT IMAGE  
 function resizeImage(file){  
