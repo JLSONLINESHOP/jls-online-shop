@@ -1205,21 +1205,26 @@ async function loadHistory(){
     (b.createdAt?.seconds||0)-(a.createdAt?.seconds||0)
    );
 
-  $("historyList").innerHTML=arr.map(o=>`
-   <div class="order">
-    <b>${o.isDaily?"DAILY SALE":"POS SALE"}</b>
-    <p>Receipt No: ${esc(o.id)}</p>
-    <p>Customer: ${esc(o.customerName||"Walk-in Customer")}</p>
-    <p>Date: ${o.createdAt?.toDate?o.createdAt.toDate().toLocaleString():esc(o.date||"")}</p>
-    <p>Payment: ${esc(o.payment||"Cash")}</p>
-    <p>Status: ${esc(o.status||"Completed")}</p>
-    <h3>${money(o.total)}</h3>
-    ${o.isDaily
-      ? <button onclick="printDailySaleReceipt('${o.id}')">PRINT RECEIPT</button>
-      : <button onclick="printOrderReceipt('${o.id}')">PRINT RECEIPT</button>
-    }
-   </div>
-  `).join("")||"Wala pang sales.";
+  $("historyList").innerHTML=arr.map(o=>{
+   const button=o.isDaily
+    ? '<button onclick="printDailySaleReceipt(\''+o.id+'\')">PRINT RECEIPT</button>'
+    : '<button onclick="printOrderReceipt(\''+o.id+'\')">PRINT RECEIPT</button>';
+
+   const dateText=o.createdAt?.toDate
+    ? o.createdAt.toDate().toLocaleString()
+    : esc(o.date||"");
+
+   return '<div class="order">'+
+    '<b>'+(o.isDaily?"DAILY SALE":"POS SALE")+'</b>'+
+    '<p>Receipt No: '+esc(o.id)+'</p>'+
+    '<p>Customer: '+esc(o.customerName||"Walk-in Customer")+'</p>'+
+    '<p>Date: '+dateText+'</p>'+
+    '<p>Payment: '+esc(o.payment||"Cash")+'</p>'+
+    '<p>Status: '+esc(o.status||"Completed")+'</p>'+
+    '<h3>'+money(o.total)+'</h3>'+
+    button+
+    '</div>';
+  }).join("")||"Wala pang sales.";
 
  }catch(e){
   $("historyList").textContent=e.message;
