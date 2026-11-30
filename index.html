@@ -766,7 +766,7 @@ auth.onAuthStateChanged(async user=>{
     $("staffLoginPanel").classList.add("hidden");
     $("adminPanel").classList.add("hidden");
     $("dailySalePage").classList.remove("hidden");
-    $("mainTabs").classList.add("hidden");
+    $("mainTabs").classList.remove("hidden");
 
     await loadProducts();
     renderDailySale();
