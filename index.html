@@ -313,7 +313,19 @@ style="width:120px;height:120px;object-fit:contain">
 <button onclick="completeSale()">COMPLETE SALE & PRINT</button>
 
 </div>  
-</div>  <!-- HISTORY --> <!-- DAILY SALE PAGE -->
+</div>  <!-- HISTORY -->  <div id="historyPage" class="hidden">  
+<h2>Sales History</h2>  
+<div id="historyList"></div>  
+</div>  <!-- CANCEL SALE -->  <div id="cancelSalePage" class="hidden">  
+<h2>Cancel Sale</h2>  
+<label>Sale Reference</label>  
+<input id="saleCancelId">  <label>Cancellation Code</label>
+<input id="saleCancelCode">
+
+<button class="danger" onclick="cancelSale()">CANCEL SALE & RETURN STOCK</button>
+
+</div>  </div>  
+</section> <!-- DAILY SALE PAGE -->
 <div id="dailySalePage" class="hidden">
   <h2>DAILY SALE</h2>
 
@@ -359,19 +371,7 @@ style="width:120px;height:120px;object-fit:contain">
     <div id="dailyCreditList"></div>
   </div>
 </div>
-<!-- END DAILY SALE PAGE --> <div id="historyPage" class="hidden">  
-<h2>Sales History</h2>  
-<div id="historyList"></div>  
-</div>  <!-- CANCEL SALE -->  <div id="cancelSalePage" class="hidden">  
-<h2>Cancel Sale</h2>  
-<label>Sale Reference</label>  
-<input id="saleCancelId">  <label>Cancellation Code</label>
-<input id="saleCancelCode">
-
-<button class="danger" onclick="cancelSale()">CANCEL SALE & RETURN STOCK</button>
-
-</div>  </div>  
-</section>  <div id="printArea" class="hidden"></div>  </main>  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>  <script>  
+<!-- END DAILY SALE PAGE --> <div id="printArea" class="hidden"></div>  </main>  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>  <script>  
   
 // FIREBASE CONFIGURATION  
 const firebaseConfig={  
@@ -746,30 +746,42 @@ auth.onAuthStateChanged(async user=>{
   }
 
   if(!user){
+    $("adminView").classList.add("hidden");
     $("loginPanel").classList.remove("hidden");
+    $("staffLoginPanel").classList.add("hidden");
     $("adminPanel").classList.add("hidden");
     $("dailySalePage").classList.add("hidden");
+    $("mainTabs").classList.remove("hidden");
     return;
   }
 
   if(isAdmin){
+    $("adminView").classList.remove("hidden");
     $("loginPanel").classList.add("hidden");
+    $("staffLoginPanel").classList.add("hidden");
     $("adminPanel").classList.remove("hidden");
+    $("dailySalePage").classList.add("hidden");
+    $("mainTabs").classList.remove("hidden");
+
     $("adminInfo").textContent = "Admin: " + user.email;
+
     await loadProducts();
     await loadOrders();
     await loadDashboard();
   }
 
   if(isStaff){
+    $("adminView").classList.add("hidden");
     $("loginPanel").classList.add("hidden");
+    $("staffLoginPanel").classList.add("hidden");
     $("adminPanel").classList.add("hidden");
     $("dailySalePage").classList.remove("hidden");
+    $("mainTabs").classList.add("hidden");
+
     await loadProducts();
     renderDailySale();
   }
-});
-  
+});  
 // PRODUCT IMAGE  
 function resizeImage(file){  
  return new Promise((resolve,reject)=>{  
