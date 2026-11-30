@@ -203,6 +203,7 @@ value="ronsupnet4@gmail.com">  <label>Password</label>
 <button onclick="showPage('historyPage')">Sales History</button>  
 <button onclick="showPage('cancelSalePage')">Cancel Sale</button>  
  <button onclick="showPage('documentsPage')">Business Documents</button>
+ <button onclick="showPage('dailySalePage')">Daily Sale</button>
 </nav> <!-- BUSINESS DOCUMENTS ADMIN PAGE -->
 <div id="documentsPage" class="hidden">
   <div class="panel">
@@ -283,7 +284,53 @@ style="width:120px;height:120px;object-fit:contain">
 <button onclick="completeSale()">COMPLETE SALE & PRINT</button>
 
 </div>  
-</div>  <!-- HISTORY -->  <div id="historyPage" class="hidden">  
+</div>  <!-- HISTORY --> <!-- DAILY SALE PAGE -->
+<div id="dailySalePage" class="hidden">
+  <h2>DAILY SALE</h2>
+
+  <div class="panel">
+    <label>Customer Name</label>
+    <input id="dailyCustomer" placeholder="Customer name">
+
+    <label>Date</label>
+    <input id="dailyDate" type="date">
+
+    <label>Product Category</label>
+    <select id="dailyCategory">
+      <option value="">Select Category</option>
+      <option value="Personal Collection">Personal Collection</option>
+      <option value="Home Care">Home Care</option>
+    </select>
+
+    <label>Product</label>
+    <select id="dailyProduct">
+      <option value="">Select Product</option>
+    </select>
+
+    <label>Quantity</label>
+    <input id="dailyQty" type="number" min="1" value="1">
+
+    <h3>Price: <span id="dailyPrice">₱0.00</span></h3>
+    <h3>Total: <span id="dailyTotal">₱0.00</span></h3>
+
+    <label>Payment Method</label>
+    <select id="dailyPayment">
+      <option value="Cash">Cash</option>
+      <option value="GCash">GCash</option>
+      <option value="Credit">Credit</option>
+    </select>
+
+    <button onclick="submitDailySale()">
+      SAVE DAILY SALE
+    </button>
+  </div>
+
+  <div class="panel">
+    <h3>Credit Records</h3>
+    <div id="dailyCreditList"></div>
+  </div>
+</div>
+<!-- END DAILY SALE PAGE --> <div id="historyPage" class="hidden">  
 <h2>Sales History</h2>  
 <div id="historyList"></div>  
 </div>  <!-- CANCEL SALE -->  <div id="cancelSalePage" class="hidden">  
@@ -362,7 +409,7 @@ function showPage(id){
  [
   "dashboardPage","inventoryPage","ordersPage",
   "salePage","historyPage","cancelSalePage",
-  "documentsPage"
+  "documentsPage","dailySalePage"
  ].forEach(x=>$(x).classList.add("hidden"));
 
  $(id).classList.remove("hidden");
@@ -373,6 +420,7 @@ function showPage(id){
  if(id==="historyPage")loadHistory();
  if(id==="dashboardPage")loadDashboard();
  if(id==="documentsPage")loadBusinessDocuments();
+ if(id==="dailySalePage")renderDailySale();
 }
 // LOAD PRODUCTS  
 async function loadProducts(){  
@@ -1138,27 +1186,55 @@ async function printOrderReceipt(id){
 }  
   
 // SALES HISTORY  
-async function loadHistory(){  
- try{  
-  const snap=await db.collection("orders").get();  
-  
-  const arr=snap.docs.map(d=>({id:d.id,...d.data()}))  
-  .filter(o=>o.source==="POS")  
-  .sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));  
-  
-  $("historyList").innerHTML=arr.map(o=>`  
-  <div class="order">  
-  <b>Receipt No: ${esc(o.id)}</b>  
-  <p>Customer: ${esc(o.customerName||"Walk-in Customer")}</p>  
-  <p>Date: ${o.createdAt?.toDate?o.createdAt.toDate().toLocaleString():""}</p>  
-  <p>Status: ${esc(o.status)}</p>  
-  <h3>${money(o.total)}</h3>  
-  <button onclick="printOrderReceipt('${o.id}')">PRINT RECEIPT</button>  
-  </div>  
-  `).join("")||"Wala pang sales.";  
-  
- }catch(e){$("historyList").textContent=e.message;}  
-}  
+async function loadHistory(){
+ try{
+  const [posSnap,dailySnap]=await Promise.all([
+   db.collection("orders").get(),
+   db.collection("dailySales").get()
+  ]);
+
+  const posSales=posSnap.docs
+   .map(d=>({id:d.id,...d.data()}))
+   .filter(o=>o.source==="POS");
+
+  const dailySales=dailySnap.docs
+   .map(d=>({id:d.id,...d.data(),isDaily:true}));
+
+  const arr=[...posSales,...dailySales]
+   .sort((a,b)=>
+    (b.createdAt?.seconds||0)-(a.createdAt?.seconds||0)
+   );
+
+  $("historyList").innerHTML=arr.map(o=>`
+   <div class="order">
+    <b>${o.isDaily?"DAILY SALE":"POS SALE"}</b>
+    <p>Receipt No: ${esc(o.id)}</p>
+    <p>Customer: ${esc(o.customerName||"Walk-in Customer")}</p>
+    <p>Date: ${o.createdAt?.toDate?o.createdAt.toDate().toLocaleString():esc(o.date||"")}</p>
+    <p>Payment: ${esc(o.payment||"Cash")}</p>
+    <p>Status: ${esc(o.status||"Completed")}</p>
+    <h3>${money(o.total)}</h3>
+    ${o.isDaily
+      ? <button onclick="printDailySaleReceipt('${o.id}')">PRINT RECEIPT</button>
+      : <button onclick="printOrderReceipt('${o.id}')">PRINT RECEIPT</button>
+    }
+   </div>
+  `).join("")||"Wala pang sales.";
+
+ }catch(e){
+  $("historyList").textContent=e.message;
+ }
+}
+
+async function printDailySaleReceipt(id){
+ try{
+  const snap=await db.collection("dailySales").doc(id).get();
+  if(!snap.exists)return alert("Receipt not found.");
+  printReceipt(snap.data(),id);
+ }catch(e){
+  alert(e.message);
+ }
+}
   
 // CANCEL POS SALE AND RETURN STOCK  
 async function cancelSale(){  
@@ -1212,7 +1288,243 @@ async function cancelSale(){
   
  }catch(e){alert(e.message);}  
 }  
-  
+ // ==================================
+// DAILY SALE FUNCTIONS
+// ==================================
+
+function getDailyCategory(p){
+ const name=String(p.name||"").toLowerCase();
+ const cat=String(p.category||"").toLowerCase();
+
+ if(/whitening soap|perfume|deodorant|lotion|shampoo|toothpaste/.test(name))
+  return "Personal Collection";
+
+ if(/dishwashing|handwash|fabric conditioner|detergent|laundry/.test(name))
+  return "Home Care";
+
+ if(["whitening soap","perfume","deodorant","lotion","shampoo","toothpaste"].some(x=>cat.includes(x)))
+  return "Personal Collection";
+
+ if(["dishwashing","handwash","fabric conditioner","detergent"].some(x=>cat.includes(x)))
+  return "Home Care";
+
+ return "";
+}
+
+function getDailyProduct(){
+ const key=$("dailyProduct").value;
+ return products.find(p=>
+  (p._collection||"products")+"::"+p.id===key
+ );
+}
+
+function updateDailyTotal(){
+ const p=getDailyProduct();
+ const price=p?Number(p.price||0):0;
+ const qty=Math.max(1,Number($("dailyQty").value)||1);
+
+ $("dailyPrice").textContent=money(price);
+ $("dailyTotal").textContent=money(price*qty);
+}
+
+function renderDailySale(){
+ if(!$("dailyDate").value){
+  const now=new Date();
+  $("dailyDate").value=
+   now.getFullYear()+"-"+
+   String(now.getMonth()+1).padStart(2,"0")+"-"+
+   String(now.getDate()).padStart(2,"0");
+ }
+
+ $("dailyCategory").onchange=renderDailyProducts;
+ $("dailyProduct").onchange=updateDailyTotal;
+ $("dailyQty").oninput=updateDailyTotal;
+
+ renderDailyProducts();
+ renderDailyCredits();
+}
+
+function renderDailyProducts(){
+ const category=$("dailyCategory").value;
+
+ const list=products.filter(p=>
+  getDailyCategory(p)===category &&
+  Number(p.stock||0)>0
+ );
+
+ $("dailyProduct").innerHTML=
+  '<option value="">Select Product / Size</option>'+
+  list.map(p=>`
+   <option value="${esc((p._collection||"products")+"::"+p.id)}">
+    ${esc(p.name)} — ${money(Number(p.price||0))}
+   </option>
+  `).join("");
+
+ updateDailyTotal();
+}
+
+async function submitDailySale(){
+ const customer=$("dailyCustomer").value.trim()||"Walk-in Customer";
+ const date=$("dailyDate").value;
+ const p=getDailyProduct();
+ const qty=Number($("dailyQty").value);
+ const payment=$("dailyPayment").value;
+
+ if(!date)return alert("Piliin ang date.");
+ if(!p)return alert("Pumili ng product.");
+ if(!Number.isInteger(qty)||qty<1)
+  return alert("Invalid quantity.");
+
+ const price=Number(p.price||0);
+ const total=price*qty;
+ const collection=p._collection||"products";
+ const productRef=db.collection(collection).doc(p.id);
+ const saleRef=db.collection("dailySales").doc();
+
+ const isCredit=payment==="Credit";
+
+ try{
+  await db.runTransaction(async tx=>{
+   const snap=await tx.get(productRef);
+
+   if(!snap.exists)throw Error("Product not found.");
+
+   const stock=Number(snap.data().stock||0);
+   if(stock<qty)throw Error("Kulang ang stock.");
+
+   tx.update(productRef,{
+    stock:stock-qty,
+    sold:firebase.firestore.FieldValue.increment(qty)
+   });
+
+   tx.set(saleRef,{
+    source:"DAILY",
+    customerName:customer,
+    date:date,
+    productId:p.id,
+    collectionName:collection,
+    items:[{
+     productId:p.id,
+     collectionName:collection,
+     name:p.name,
+     price:price,
+     qty:qty
+    }],
+    quantity:qty,
+    unitPrice:price,
+    total:total,
+    payment:payment,
+    amountPaid:isCredit?0:total,
+    balance:isCredit?total:0,
+    status:isCredit?"UNPAID":"Completed",
+    createdAt:firebase.firestore.FieldValue.serverTimestamp()
+   });
+  });
+
+  alert("Daily Sale successfully saved!");
+
+  $("dailyCustomer").value="";
+  $("dailyQty").value=1;
+  $("dailyProduct").value="";
+
+  await loadProducts();
+  await loadDashboard();
+  renderDailyProducts();
+  await renderDailyCredits();
+
+ }catch(e){
+  alert("Daily Sale Error: "+e.message);
+ }
+}
+
+// ==================================
+// CREDIT RECORDS
+// ==================================
+
+async function renderDailyCredits(){
+ try{
+  const snap=await db.collection("dailySales")
+   .where("payment","==","Credit").get();
+
+  const arr=snap.docs.map(d=>({
+   id:d.id,...d.data()
+  })).filter(o=>Number(o.balance||0)>0);
+
+  arr.sort((a,b)=>
+   (b.createdAt?.seconds||0)-(a.createdAt?.seconds||0)
+  );
+
+  $("dailyCreditList").innerHTML=arr.map(o=>`
+   <div class="order">
+    <b>${esc(o.customerName||"Customer")}</b>
+    <p>Date: ${esc(o.date||"")}</p>
+    <p>Total Credit: ${money(o.total)}</p>
+    <p>Amount Paid: ${money(o.amountPaid)}</p>
+    <h3>Balance: ${money(o.balance)}</h3>
+    <p>Status: ${esc(o.status)}</p>
+    <button onclick="recordCreditPayment('${o.id}')">
+     RECORD PAYMENT
+    </button>
+   </div>
+  `).join("")||"Walang outstanding credit.";
+ }catch(e){
+  $("dailyCreditList").textContent="Error: "+e.message;
+ }
+}
+
+async function recordCreditPayment(id){
+ const amountText=prompt("Magkano ang ibinayad ng customer?");
+ if(amountText===null)return;
+
+ const amount=Number(amountText);
+ if(!Number.isFinite(amount)||amount<=0)
+  return alert("Invalid payment amount.");
+
+ const method=prompt("Payment method: Cash or GCash?");
+ if(method===null)return;
+
+ const payment=method.trim();
+ if(!["Cash","GCash"].includes(payment))
+  return alert("Cash o GCash lamang ang puwede.");
+
+ const ref=db.collection("dailySales").doc(id);
+ const paymentRef=ref.collection("payments").doc();
+
+ try{
+  await db.runTransaction(async tx=>{
+   const snap=await tx.get(ref);
+   if(!snap.exists)throw Error("Credit record not found.");
+
+   const sale=snap.data();
+   const balance=Number(sale.balance||0);
+
+   if(balance<=0)throw Error("Fully paid na ang credit.");
+   if(amount>balance)throw Error("Sobra ang payment sa remaining balance.");
+
+   const newPaid=Number(sale.amountPaid||0)+amount;
+   const newBalance=balance-amount;
+
+   tx.set(paymentRef,{
+    amount:amount,
+    method:payment,
+    createdAt:firebase.firestore.FieldValue.serverTimestamp()
+   });
+
+   tx.update(ref,{
+    amountPaid:newPaid,
+    balance:newBalance,
+    status:newBalance===0?"PAID":"PARTIALLY PAID"
+   });
+  });
+
+  alert("Payment successfully recorded!");
+  await renderDailyCredits();
+  await loadDashboard();
+
+ }catch(e){
+  alert("Payment Error: "+e.message);
+ }
+} 
 // DASHBOARD  
 async function renderDashboardNumbers(){  
  $("productCount").textContent=products.length;  
@@ -1221,29 +1533,45 @@ async function renderDashboardNumbers(){
  );  
 }  
   
-async function loadDashboard(){  
- try{  
-  await loadProducts();  
-  
-  const snap=await db.collection("orders").get();  
-  const orders=snap.docs.map(d=>d.data());  
-  
-  const sales=orders.filter(o=>  
-   o.source==="POS"&&o.status==="Completed"  
-  );  
-  
-  $("netSales").textContent=money(  
-   sales.reduce((s,o)=>s+Number(o.total||0),0)  
-  );  
-  
-  $("transactionCount").textContent=sales.length;  
-  
-  $("pendingCount").textContent=orders.filter(o=>  
-   o.source==="CUSTOMER"&&o.status==="Pending"  
-  ).length;  
-  
- }catch(e){console.error(e);}  
-}  
+async function loadDashboard(){
+ try{
+  await loadProducts();
+
+  const [orderSnap,dailySnap]=await Promise.all([
+   db.collection("orders").get(),
+   db.collection("dailySales").get()
+  ]);
+
+  const orders=orderSnap.docs.map(d=>d.data());
+  const dailySales=dailySnap.docs.map(d=>d.data());
+
+  const posSales=orders.filter(o=>
+   o.source==="POS"&&o.status==="Completed"
+  );
+
+  const completedDaily=dailySales.filter(o=>
+   o.status==="Completed"||o.status==="PAID"
+  );
+
+  const totalSales=[
+   ...posSales,
+   ...completedDaily
+  ];
+
+  $("netSales").textContent=money(
+   totalSales.reduce((s,o)=>s+Number(o.total||0),0)
+  );
+
+  $("transactionCount").textContent=posSales.length+dailySales.length;
+
+  $("pendingCount").textContent=orders.filter(o=>
+   o.source==="CUSTOMER"&&o.status==="Pending"
+  ).length;
+
+ }catch(e){
+  console.error(e);
+ }
+}
 // BUSINESS DOCUMENTS UPLOAD
 async function uploadBusinessDocument(){
  const title=$("documentTitle").value.trim();
