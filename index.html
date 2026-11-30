@@ -1525,7 +1525,9 @@ async function submitDailySale(){
   $("dailyProduct").value="";
 
   await loadProducts();
+  if(auth.currentUser && auth.currentUser.uid === ADMIN_UID){
   await loadDashboard();
+}
   renderDailyProducts();
   await renderDailyCredits();
 
@@ -1616,7 +1618,9 @@ async function recordCreditPayment(id){
 
   alert("Payment successfully recorded!");
   await renderDailyCredits();
+  if(auth.currentUser && auth.currentUser.uid === ADMIN_UID){
   await loadDashboard();
+}
 
  }catch(e){
   alert("Payment Error: "+e.message);
