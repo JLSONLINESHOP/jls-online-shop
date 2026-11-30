@@ -174,53 +174,31 @@ SUBMIT ORDER
 CANCEL ORDER  
 </button>  
 <p id="cancelMessage"></p>  
-</div>  </section>  <!-- ADMIN -->  <section id="adminView" class="hidden">  <div id="loginPanel" class="panel">  
-<h2>Admin Login</h2>  
-<label>Email</label>  
-<input id="adminEmail" type="email"  
-value="ronsupnet4@gmail.com">  <label>Password</label>
-<input id="adminPassword" type="password">
+</div>  </section>  <!-- ADMIN -->  section id="adminView" class="hidden">
 
-<button onclick="login()">LOGIN</button>
+  <div id="loginPanel" class="panel">
+    <h2>Admin Login</h2>
+    <label>Email</label>
+    <input id="adminEmail" type="email" value="ronsupnet4@gmail.com">
 
-<p id="loginMessage"></p>  
- [1:26 PM, 11/30/2026] Ron Cadorna Supnet: <div id="staffLoginPanel" class="panel">
-  <h2>Staff Login – DAILY SALE</h2>
+    <label>Password</label>
+    <input id="adminPassword" type="password">
 
-  <label>Staff Email</label>
-  <input id="staffEmail" type="email"
-         value="jlsdailysale@gmail.com">
+    <button onclick="login()">LOGIN</button>
+    <p id="loginMessage"></p>
+  </div>
 
-  <label>Password</label>
-  <input id="staffPassword" type="password">
+  <div id="staffLoginPanel" class="panel hidden">
+    <h2>Staff Login – DAILY SALE</h2>
+    <label>Staff Email</label>
+    <input id="staffEmail" type="email" value="jlsdailysale@gmail.com">
 
-  <button onclick="staffLogin()">STAFF LOGIN</button>
+    <label>Password</label>
+    <input id="staffPassword" type="password">
 
-  <p id="staffLoginMessage"></p>
-</div>
-[1:26 PM, 11/30/2026] Ron Cadorna Supnet: <div id="loginPanel" class="panel">
-  <h2>Admin Login</h2>
-  <label>Email</label>
-  <input id="adminEmail" type="email" value="ronsupnet4@gmail.com">
-
-  <label>Password</label>
-  <input id="adminPassword" type="password">
-
-  <button onclick="login()">LOGIN</button>
-  <p id="loginMessage"></p>
-</div>
-
-<div id="staffLoginPanel" class="panel hidden">
-  <h2>Staff Login – DAILY SALE</h2>
-  <label>Staff Email</label>
-  <input id="staffEmail" type="email" value="jlsdailysale@gmail.com">
-
-  <label>Password</label>
-  <input id="staffPassword" type="password">
-
-  <button onclick="staffLogin()">STAFF LOGIN</button>
-  <p id="staffLoginMessage"></p>
-</div>  <div id="adminPanel" class="hidden">  <div class="panel">  
+    <button onclick="staffLogin()">STAFF LOGIN</button>
+    <p id="staffLoginMessage"></p>
+  </div>  <div id="adminPanel" class="hidden">  <div class="panel">  
 <div class="row">  
 <h2>Admin Dashboard</h2>  
 <button class="secondary" onclick="logout()">LOGOUT</button>  
@@ -460,7 +438,8 @@ function showDailySale(){
   $("staffLoginPanel").classList.remove("hidden");
 
   $("mainTabs").classList.remove("hidden");
-}function showPage(id){
+}
+ function showPage(id){
  [
   "dashboardPage","inventoryPage","ordersPage",
   "salePage","historyPage","cancelSalePage",
