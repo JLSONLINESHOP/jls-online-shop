@@ -251,16 +251,13 @@ CANCEL ORDER
 <label>Category</label>
 <select id="productCategory">
 
-<option>Dishwashing Liquid</option>  
-<option>Fabric Conditioner</option>  
-<option>Shampoo</option>  
-<option>Lotion</option>  
-<option>Handwash</option>  
-<option>Whitening Soap</option>  
-<option>Perfume</option>  
-<option>Deodorant</option>  
-<option>Toothpaste</option>  
-<option>Other Products</option>  
+<option value="">Select Category</option>
+<option>Personal Care Products</option>
+<option>Home Care Products</option>
+<option>Food Products</option>
+<option>Beverages</option>
+<option>Grocery Items</option>
+<option>Others</option>  
 </select>  <label>Price</label>
 <input id="productPrice" type="number" min="0" step="0.01">
 
@@ -325,8 +322,12 @@ style="width:120px;height:120px;object-fit:contain">
     <label>Product Category</label>
     <select id="dailyCategory">
       <option value="">Select Category</option>
-      <option value="Personal Collection">Personal Collection</option>
-      <option value="Home Care">Home Care</option>
+<option value="Personal Care Products">Personal Care Products</option>
+<option value="Home Care Products">Home Care Products</option>
+<option value="Food Products">Food Products</option>
+<option value="Beverages">Beverages</option>
+<option value="Grocery Items">Grocery Items</option>
+<option value="Others">Others</option>
     </select>
 
     <label>Product Group</label>
@@ -983,7 +984,7 @@ function editProduct(id){
  $("productName").value=p.name||"";  
  $("productPrice").value=p.price||0;  
  $("productStock").value=p.stock||0;  
- $("productCategory").value=p.category||"Other Products";  
+ $("productCategory").value=getDailyCategory(p);  
  $("productDescription").value=p.description||"";  
   
  selectedImage=p.image||"";  
@@ -1518,12 +1519,22 @@ function getDailyCategory(p){
     text.includes("shampoo") ||
     text.includes("lotion") ||
     text.includes("perfume") ||
-    text.includes("deodorant")
-  ){
-    return "Personal Collection";
-  }
+    text.includes("deodorant") ||
+    text.includes("toothpaste")
+  ) return "Personal Care Products";
 
-  return "Home Care";
+  if(
+    text.includes("home") ||
+    text.includes("dishwashing") ||
+    text.includes("fabric conditioner") ||
+    text.includes("handwash")
+  ) return "Home Care Products";
+
+  if(text.includes("food")) return "Food Products";
+  if(text.includes("beverage")) return "Beverages";
+  if(text.includes("grocery")) return "Grocery Items";
+
+  return "Others";
 }
 
 function getDailyProduct(){
