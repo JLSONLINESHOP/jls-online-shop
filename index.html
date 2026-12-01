@@ -1598,8 +1598,8 @@ function renderDailyProducts(){
   group.innerHTML =
     '<option value="">Select Product Group</option>' +
     groups.map(name =>
-      <option value="${esc(name)}">${esc(name)}</option>
-    ).join("");
+  `<option value="${esc(name)}">${esc(name)}</option>`
+).join("");
 
   renderDailyVariants();
 }
