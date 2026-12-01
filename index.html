@@ -334,10 +334,7 @@ style="width:120px;height:120px;object-fit:contain">
   <option value="">Select Product Group</option>
 </select>
 
-<label>Size / Variant</label>
-<select id="dailyProduct">
-  <option value="">Select Size / Variant</option>
-</select>
+
     <label>Quantity</label>
     <input id="dailyQty" type="number" min="1" value="1">
 
@@ -1530,7 +1527,7 @@ function getDailyCategory(p){
 }
 
 function getDailyProduct(){
-  const key = $("dailyProduct")?.value || "";
+  const key = $("dailyProductGroup")?.value || "";
   if(!key) return null;
 
   const parts = decodeURIComponent(key).split("::");
@@ -1560,7 +1557,6 @@ function updateDailyTotal(){
 function renderDailySale(){
   const category = $("dailyCategory");
   const group = $("dailyProductGroup");
-  const variant = $("dailyProduct");
   const qty = $("dailyQty");
 
   if(category){
@@ -1568,11 +1564,7 @@ function renderDailySale(){
   }
 
   if(group){
-    group.onchange = renderDailyVariants;
-  }
-
-  if(variant){
-    variant.onchange = updateDailyTotal;
+    group.onchange = updateDailyTotal;
   }
 
   if(qty){
@@ -1581,27 +1573,30 @@ function renderDailySale(){
 
   renderDailyProducts();
 }
-
 function renderDailyProducts(){
   const category = $("dailyCategory")?.value || "";
   const group = $("dailyProductGroup");
 
   if(!group) return;
 
-  const groups = [...new Set(
-    products
-      .filter(p => Number(p.stock || 0) > 0)
-      .filter(p => !category || getDailyCategory(p) === category)
-      .map(p => getProductBaseAndSize(p).base)
-  )];
+  const matches = products
+    .filter(p => Number(p.stock || 0) > 0)
+    .filter(p => !category || getDailyCategory(p) === category);
 
   group.innerHTML =
-    '<option value="">Select Product Group</option>' +
-    groups.map(name =>
-  `<option value="${esc(name)}">${esc(name)}</option>`
-).join("");
+    '<option value="">Select Product</option>' +
+    matches.map(p => {
+      const key = encodeURIComponent(
+        (p._collection || "products") + "::" + p.id
+      );
 
-  renderDailyVariants();
+      return `<option value="${key}">
+        ${esc(p.name)} - ₱${Number(p.price || 0).toFixed(2)}
+        (Stock: ${Number(p.stock || 0)})
+      </option>`;
+    }).join("");
+
+  updateDailyTotal();
 }
 
 function renderDailyVariants(){
@@ -1694,7 +1689,7 @@ function renderDailyVariants(){
 
     $("dailyCustomer").value="";
     $("dailyQty").value=1;
-    $("dailyProduct").value="";
+    
 
     await loadProducts();
 
