@@ -422,26 +422,53 @@ function showShop(){
 
 function showAdmin(){
   $("shopView").classList.add("hidden");
-  $("adminView").classList.remove("hidden");
   $("dailySalePage").classList.add("hidden");
-
-  $("loginPanel").classList.remove("hidden");
-  $("staffLoginPanel").classList.add("hidden");
-  $("adminPanel").classList.add("hidden");
-
+  $("adminView").classList.remove("hidden");
   $("mainTabs").classList.remove("hidden");
+
+  const user = auth.currentUser;
+  const isAdmin = !!user && user.uid === ADMIN_UID;
+
+  $("loginPanel").classList.toggle("hidden", isAdmin);
+  $("staffLoginPanel").classList.add("hidden");
+  $("adminPanel").classList.toggle("hidden", !isAdmin);
+
+  if(isAdmin){
+    $("adminInfo").textContent = "Admin: " + user.email;
+    showPage("dashboardPage");
+  }
 }
 
 function showDailySale(){
-  $("shopView").classList.add("hidden");
-  $("adminView").classList.remove("hidden");
-  $("dailySalePage").classList.add("hidden");
+  const user = auth.currentUser;
+  const isAdmin = !!user && user.uid === ADMIN_UID;
+  const isStaff = !!user && user.uid === STAFF_UID;
 
+  $("shopView").classList.add("hidden");
+  $("mainTabs").classList.remove("hidden");
+
+  if(isAdmin){
+    $("adminView").classList.remove("hidden");
+    $("loginPanel").classList.add("hidden");
+    $("staffLoginPanel").classList.add("hidden");
+    $("adminPanel").classList.add("hidden");
+    $("dailySalePage").classList.remove("hidden");
+    renderDailySale();
+    return;
+  }
+
+  if(isStaff){
+    $("adminView").classList.add("hidden");
+    $("dailySalePage").classList.remove("hidden");
+    renderDailySale();
+    return;
+  }
+
+  $("dailySalePage").classList.add("hidden");
+  $("adminView").classList.remove("hidden");
   $("loginPanel").classList.add("hidden");
   $("adminPanel").classList.add("hidden");
   $("staffLoginPanel").classList.remove("hidden");
-
-  $("mainTabs").classList.remove("hidden");
 }
  function showPage(id){
  [
@@ -470,36 +497,53 @@ function showDailySale(){
  if(id==="documentsPage")loadBusinessDocuments();
  if(id==="dailySalePage")renderDailySale();
 }// LOAD PRODUCTS  
-async function loadProducts(){  
- try{  
-  const [lower,upper]=await Promise.all([  
-   db.collection("products").get(),  
-   db.collection("Product").get()  
-  ]);  
-  
-  const all=[];  
-  lower.forEach(d=>all.push({  
-   id:d.id,_collection:"products",...d.data()  
-  }));  
-  
-  upper.forEach(d=>{  
-   if(!all.some(p=>p.id===d.id)){  
-    all.push({  
-     id:d.id,_collection:"Product",...d.data()  
-    });  
-   }  
-  });  
-  
-  products=all;  
-  renderShop();  
-  renderInventory();  
-  renderSaleProducts();  
-  renderDashboardNumbers();  
-  
- }catch(e){  
-  $("shopProducts").textContent="Error: "+e.message;  
- }  
-}  
+async function loadProducts(){
+  try{
+    const all = [];
+
+    try{
+      const lower = await db.collection("products").get();
+      lower.forEach(d=>{
+        all.push({
+          id:d.id,
+          _collection:"products",
+          ...d.data()
+        });
+      });
+    }catch(e){
+      console.log("products collection:",e.message);
+    }
+
+    try{
+      const upper = await db.collection("Product").get();
+      upper.forEach(d=>{
+        if(!all.some(p=>p.id===d.id)){
+          all.push({
+            id:d.id,
+            _collection:"Product",
+            ...d.data()
+          });
+        }
+      });
+    }catch(e){
+      console.log("Product collection:",e.message);
+    }
+
+    products = all;
+    renderShop();
+    renderInventory();
+    renderSaleProducts();
+    renderDashboardNumbers();
+
+    if(!all.length){
+      $("shopProducts").textContent =
+        "Walang products na nakuha. Check Firebase Rules.";
+    }
+
+  }catch(e){
+    $("shopProducts").textContent="Error: "+e.message;
+  }
+}
   
 // CUSTOMER SHOP  
 
@@ -517,7 +561,7 @@ function renderShop(){
 
     container.insertAdjacentHTML("beforeend", `
       <div class="product-card">
-        <img src="${p.image || ""}" alt="${p.name}">
+        <img src="${p.image || p.imageUrl || p.photo || p.imageData || ""}" alt="${p.name || "Product"}">
         <h3>${p.name}</h3>
         <p>₱${Number(p.price || 0).toFixed(2)}</p>
         <p>Stock: ${Number(p.stock || 0)}</p>
@@ -610,6 +654,7 @@ function renderCustomerCart(){
 
   if(!customerCart.length){
     container.innerHTML = "<p>Your cart is empty.</p>";
+    $("customerTotal").textContent = money(0);
     return;
   }
 
@@ -621,14 +666,16 @@ function renderCustomerCart(){
 
     return `
       <div class="cart-item">
-        <strong>${item.name}</strong>
-        <p>₱${item.price.toFixed(2)}</p>
+        <strong>${esc(item.name)}</strong>
+        <p>${money(item.price)}</p>
         <input type="number" min="1" value="${item.qty}"
           onchange="changeCustomerQty('${item.productKey}',this.value)">
-        <p>Subtotal: ₱${subtotal.toFixed(2)}</p>
+        <p>Subtotal: ${money(subtotal)}</p>
       </div>
     `;
-  }).join("") + <h3>Total: ₱${total.toFixed(2)}</h3>;
+  }).join("");
+
+  $("customerTotal").textContent = money(total);
 }  
 // SUBMIT CUSTOMER ORDER  
 async function submitCustomerOrder(){  
@@ -1585,84 +1632,83 @@ function renderDailyVariants(){
   updateDailyTotal();
 }
 
- loadproroducts
- const customer=$("dailyCustomer").value.trim()||"Walk-in Customer";
- const date=$("dailyDate").value;
- const p=getDailyProduct();
- const qty=Number($("dailyQty").value);
- const payment=$("dailyPayment").value;
+ async function submitDailySale(){
+  const customer = $("dailyCustomer").value.trim() || "Walk-in Customer";
+  const date = $("dailyDate").value;
+  const p = getDailyProduct();
+  const qty = Number($("dailyQty").value);
+  const payment = $("dailyPayment").value;
 
- if(!date)return alert("Piliin ang date.");
- if(!p)return alert("Pumili ng product.");
- if(!Number.isInteger(qty)||qty<1)
-  return alert("Invalid quantity.");
+  if(!date) return alert("Piliin ang date.");
+  if(!p) return alert("Pumili ng product.");
+  if(!Number.isInteger(qty) || qty < 1)
+    return alert("Invalid quantity.");
 
- const price=Number(p.price||0);
- const total=price*qty;
- const collection=p._collection||"products";
- const productRef=db.collection(collection).doc(p.id);
- const saleRef=db.collection("dailySales").doc();
+  const price = Number(p.price || 0);
+  const total = price * qty;
+  const collection = p._collection || "products";
+  const productRef = db.collection(collection).doc(p.id);
+  const saleRef = db.collection("dailySales").doc();
+  const isCredit = payment === "Credit";
 
- const isCredit=payment==="Credit";
+  try{
+    await db.runTransaction(async tx=>{
+      const snap = await tx.get(productRef);
 
- try{
-  await db.runTransaction(async tx=>{
-   const snap=await tx.get(productRef);
+      if(!snap.exists) throw Error("Product not found.");
 
-   if(!snap.exists)throw Error("Product not found.");
+      const stock = Number(snap.data().stock || 0);
+      if(stock < qty) throw Error("Kulang ang stock.");
 
-   const stock=Number(snap.data().stock||0);
-   if(stock<qty)throw Error("Kulang ang stock.");
+      tx.update(productRef,{
+        stock: stock - qty,
+        sold: firebase.firestore.FieldValue.increment(qty)
+      });
 
-   tx.update(productRef,{
-    stock:stock-qty,
-    sold:firebase.firestore.FieldValue.increment(qty)
-   });
+      tx.set(saleRef,{
+        source:"DAILY",
+        customerName:customer,
+        date,
+        productId:p.id,
+        collectionName:collection,
+        items:[{
+          productId:p.id,
+          collectionName:collection,
+          name:p.name,
+          price,
+          qty
+        }],
+        quantity:qty,
+        unitPrice:price,
+        total,
+        payment,
+        amountPaid:isCredit ? 0 : total,
+        balance:isCredit ? total : 0,
+        status:isCredit ? "UNPAID" : "Completed",
+        createdAt:firebase.firestore.FieldValue.serverTimestamp()
+      });
+    });
 
-   tx.set(saleRef,{
-    source:"DAILY",
-    customerName:customer,
-    date:date,
-    productId:p.id,
-    collectionName:collection,
-    items:[{
-     productId:p.id,
-     collectionName:collection,
-     name:p.name,
-     price:price,
-     qty:qty
-    }],
-    quantity:qty,
-    unitPrice:price,
-    total:total,
-    payment:payment,
-    amountPaid:isCredit?0:total,
-    balance:isCredit?total:0,
-    status:isCredit?"UNPAID":"Completed",
-    createdAt:firebase.firestore.FieldValue.serverTimestamp()
-   });
-  });
+    alert("Daily Sale successfully saved!");
 
-  alert("Daily Sale successfully saved!");
+    $("dailyCustomer").value="";
+    $("dailyQty").value=1;
+    $("dailyProduct").value="";
 
-  $("dailyCustomer").value="";
-  $("dailyQty").value=1;
-  $("dailyProduct").value="";
+    await loadProducts();
 
-  await loadProducts();
+    if(auth.currentUser && auth.currentUser.uid === ADMIN_UID){
+      await loadHistory();
+      await loadDashboard();
+    }
 
-if(auth.currentUser && auth.currentUser.uid === ADMIN_UID){
-  await loadHistory();
-  await loadDashboard();
+    renderDailyProducts();
+    await renderDailyCredits();
+
+  }catch(e){
+    alert("Daily Sale Error: " + e.message);
+  }
 }
-  renderDailyProducts();
-  await renderDailyCredits();
-
- }catch(e){
-  alert("Daily Sale Error: "+e.message);
- }
-}
-
 // ==================================
 // CREDIT RECORDS
 // ==================================
