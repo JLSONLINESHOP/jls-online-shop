@@ -1,1 +1,25 @@
 
+{
+  "name": "JL'S ONLINE SHOP",
+  "short_name": "JL'S SHOP",
+  "description": "JL'S Personal and Home Care Products Online Shop",
+  "start_url": "/jls-online-shop/",
+  "scope": "/jls-online-shop/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#176b45",
+  "icons": [
+    {
+      "src": "/jls-online-shop/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/jls-online-shop/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
+
