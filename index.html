@@ -329,11 +329,15 @@ style="width:120px;height:120px;object-fit:contain">
       <option value="Home Care">Home Care</option>
     </select>
 
-    <label>Product</label>
-    <select id="dailyProduct">
-      <option value="">Select Product</option>
-    </select>
+    <label>Product Group</label>
+<select id="dailyProductGroup">
+  <option value="">Select Product Group</option>
+</select>
 
+<label>Size / Variant</label>
+<select id="dailyProduct">
+  <option value="">Select Size / Variant</option>
+</select>
     <label>Quantity</label>
     <input id="dailyQty" type="number" min="1" value="1">
 
@@ -490,110 +494,133 @@ async function loadProducts(){
   
 // CUSTOMER SHOP  
 
+function getShopKey(p){
+  return encodeURIComponent((p._collection || "products") + "::" + p.id);
+}
 function renderShop(){
- $("shopProducts").innerHTML=products.length?
- products.map(p=>`
- <div class="card product">
- ${p.image?`<img src="${p.image}">`:""}
- <h3>${esc(p.name)}</h3>
- <p>${esc(p.category||"")}</p>
- <p>${esc(p.description||"")}</p>
- <div class="price">${money(p.price)}</div>
- <p>Available Stock: ${Number(p.stock||0)}</p>
+  const container = $("shopProducts");
+  if(!container) return;
 
- <label>Order Quantity</label>
- <input
-   type="number"
-   id="shopQty_${esc(p.id)}"
-   min="1"
-   max="${Number(p.stock||0)}"
-   step="1"
-   value="1"
-   ${Number(p.stock||0)<=0?"disabled":""}
- >
+  container.innerHTML = "";
 
- <button
-   onclick="addCustomerCart('${p.id}')"
-   ${Number(p.stock||0)<=0?"disabled":""}>
-   ADD TO CART
- </button>
- </div>
- `).join(""):"Wala pang available products.";
-}
+  products.forEach(p => {
+    const key = getShopKey(p);
 
-  
-
-function addCustomerCart(id){
- const p=products.find(x=>x.id===id);
- if(!p)return alert("Product not found.");
-
- const input=$("shopQty_"+id);
- const qty=Number(input?.value);
-
- if(!Number.isInteger(qty)||qty<1){
-  return alert("Ilagay ang tamang quantity.");
- }
-
- const stock=Number(p.stock||0);
- const item=customerCart.find(x=>x.productId===id);
- const currentQty=item?item.qty:0;
-
- if(currentQty+qty>stock){
-  return alert("Kulang ang stock. Available: "+stock);
- }
-
- if(item){
-  item.qty+=qty;
- }else{
-  customerCart.push({
-   productId:id,
-   collectionName:p._collection,
-   name:p.name,
-   price:Number(p.price),
-   qty:qty
+    container.insertAdjacentHTML("beforeend", `
+      <div class="product-card">
+        <img src="${p.image || ""}" alt="${p.name}">
+        <h3>${p.name}</h3>
+        <p>₱${Number(p.price || 0).toFixed(2)}</p>
+        <p>Stock: ${Number(p.stock || 0)}</p>
+        <label>Quantity</label>
+        <input type="number" id="shopQty_${key}" min="1"
+          max="${Number(p.stock || 0)}" value="1">
+        <label>
+          <input type="checkbox" class="shopSelectProduct" value="${key}">
+          Select Product
+        </label>
+      </div>
+    `);
   });
- }
 
- if(input)input.value=1;
-
- renderCustomerCart();
- alert(qty+" quantity ng "+p.name+" ang naidagdag sa cart!");
+  container.insertAdjacentHTML("beforeend", `
+    <div style="grid-column:1/-1;text-align:center;margin:15px 0">
+      <button type="button" onclick="addSelectedCustomerCart()">
+        ADD SELECTED PRODUCTS TO CART
+      </button>
+    </div>
+  `);
 }
 
-  
-function changeCustomerQty(id,n){  
- const item=customerCart.find(x=>x.productId===id);  
- const p=products.find(x=>x.id===id);  
- if(!item||!p)return;  
-  
- item.qty+=n;  
-  
- if(item.qty<=0){  
-  customerCart=customerCart.filter(x=>x.productId!==id);  
- }else if(item.qty>Number(p.stock||0)){  
-  item.qty=Number(p.stock||0);  
-  alert("Hanggang available stock lamang.");  
- }  
- renderCustomerCart();  
+function addSelectedCustomerCart(){
+  const selected = document.querySelectorAll(".shopSelectProduct:checked");
+
+  if(!selected.length){
+    alert("Please select at least one product.");
+    return;
+  }
+
+  let added = 0;
+
+  selected.forEach(box => {
+    const key = decodeURIComponent(box.value);
+    const parts = key.split("::");
+    const collectionName = parts[0];
+    const id = parts.slice(1).join("::");
+
+    const p = products.find(x =>
+  x.id === id && (x._collection || "products") === collectionName
+);
+    if(!p) return;
+
+    const qtyInput = $("shopQty_" + box.value);
+    const qty = Number(qtyInput?.value || 1);
+
+    if(qty < 1 || qty > Number(p.stock || 0)){
+      alert("Invalid quantity or insufficient stock: " + p.name);
+      return;
+    }
+
+    const existing = customerCart.find(x =>
+      x.productId === p.id && x.collectionName === collectionName
+    );
+
+    if(existing){
+      existing.qty += qty;
+    }else{
+      customerCart.push({
+        productId: p.id,
+        collectionName,
+        productKey: box.value,
+        name: p.name,
+        price: Number(p.price || 0),
+        qty
+      });
+    }
+
+    box.checked = false;
+    added++;
+  });
+
+  renderCustomerCart();
+
+  if(added > 0) alert("Selected products added to cart!");
+}
+
+function changeCustomerQty(key, qty){
+  const item = customerCart.find(x => x.productKey === key);
+  if(!item) return;
+
+  item.qty = Math.max(1, Number(qty || 1));
+  renderCustomerCart();
+}
+
+function renderCustomerCart(){
+  const container = $("customerCart");
+  if(!container) return;
+
+  if(!customerCart.length){
+    container.innerHTML = "<p>Your cart is empty.</p>";
+    return;
+  }
+
+  let total = 0;
+
+  container.innerHTML = customerCart.map(item => {
+    const subtotal = item.price * item.qty;
+    total += subtotal;
+
+    return `
+      <div class="cart-item">
+        <strong>${item.name}</strong>
+        <p>₱${item.price.toFixed(2)}</p>
+        <input type="number" min="1" value="${item.qty}"
+          onchange="changeCustomerQty('${item.productKey}',this.value)">
+        <p>Subtotal: ₱${subtotal.toFixed(2)}</p>
+      </div>
+    `;
+  }).join("") + <h3>Total: ₱${total.toFixed(2)}</h3>;
 }  
-  
-function renderCustomerCart(){  
- const total=customerCart.reduce((s,i)=>s+i.price*i.qty,0);  
-  
- $("customerCart").innerHTML=customerCart.length?  
- customerCart.map(i=>`  
- <div class="order">  
- <b>${esc(i.name)}</b> — ${money(i.price)}  
- <button class="secondary" onclick="changeCustomerQty('${i.productId}',-1)">−</button>  
- ${i.qty}  
- <button class="secondary" onclick="changeCustomerQty('${i.productId}',1)">+</button>  
- ${money(i.price*i.qty)}  
- </div>  
- `).join(""):"Wala pang napipiling produkto.";  
-  
- $("customerTotal").textContent=money(total);  
-}  
-  
 // SUBMIT CUSTOMER ORDER  
 async function submitCustomerOrder(){  
  if(!customerCart.length)return alert("Pumili muna ng produkto.");  
@@ -1380,78 +1407,148 @@ async function cancelSale(){
 // DAILY SALE FUNCTIONS
 // ==================================
 
+function getProductBaseAndSize(p){
+  const name = String(p.name || "").trim();
+
+  const match = name.match(
+    /\b\d+(?:\.\d+)?\s*(?:ml|l|g|kg|oz|pcs?)\b/i
+  );
+
+  const size = match ? match[0].replace(/\s+/g,"") : "Standard";
+
+  const base = name
+    .replace(/\b\d+(?:\.\d+)?\s*(?:ml|l|g|kg|oz|pcs?)\b/i,"")
+    .replace(/\s+/g," ")
+    .trim();
+
+  return {base, size};
+}
+
 function getDailyCategory(p){
- const name=String(p.name||"").toLowerCase();
- const cat=String(p.category||"").toLowerCase();
+  const text = (
+    String(p.category || "") + " " +
+    String(p.name || "")
+  ).toLowerCase();
 
- if(/whitening soap|perfume|deodorant|lotion|shampoo|toothpaste/.test(name))
-  return "Personal Collection";
+  if(
+    text.includes("personal") ||
+    text.includes("soap") ||
+    text.includes("shampoo") ||
+    text.includes("lotion") ||
+    text.includes("perfume") ||
+    text.includes("deodorant")
+  ){
+    return "Personal Collection";
+  }
 
- if(/dishwashing|handwash|fabric conditioner|detergent|laundry/.test(name))
   return "Home Care";
-
- if(["whitening soap","perfume","deodorant","lotion","shampoo","toothpaste"].some(x=>cat.includes(x)))
-  return "Personal Collection";
-
- if(["dishwashing","handwash","fabric conditioner","detergent"].some(x=>cat.includes(x)))
-  return "Home Care";
-
- return "";
 }
 
 function getDailyProduct(){
- const key=$("dailyProduct").value;
- return products.find(p=>
-  (p._collection||"products")+"::"+p.id===key
- );
+  const key = $("dailyProduct")?.value || "";
+  if(!key) return null;
+
+  const parts = decodeURIComponent(key).split("::");
+  const collectionName = parts[0];
+  const id = parts.slice(1).join("::");
+
+  return products.find(p =>
+    p.id === id &&
+    (p._collection || "products") === collectionName
+  ) || null;
 }
 
 function updateDailyTotal(){
- const p=getDailyProduct();
- const price=p?Number(p.price||0):0;
- const qty=Math.max(1,Number($("dailyQty").value)||1);
+  const product = getDailyProduct();
+  const qty = Number($("dailyQty")?.value || 0);
 
- $("dailyPrice").textContent=money(price);
- $("dailyTotal").textContent=money(price*qty);
+  const total = product
+    ? Number(product.price || 0) * qty
+    : 0;
+
+  const totalElement = $("dailyTotal");
+  if(totalElement){
+    totalElement.textContent = "₱" + total.toFixed(2);
+  }
 }
 
 function renderDailySale(){
- if(!$("dailyDate").value){
-  const now=new Date();
-  $("dailyDate").value=
-   now.getFullYear()+"-"+
-   String(now.getMonth()+1).padStart(2,"0")+"-"+
-   String(now.getDate()).padStart(2,"0");
- }
+  const category = $("dailyCategory");
+  const group = $("dailyProductGroup");
+  const variant = $("dailyProduct");
+  const qty = $("dailyQty");
 
- $("dailyCategory").onchange=renderDailyProducts;
- $("dailyProduct").onchange=updateDailyTotal;
- $("dailyQty").oninput=updateDailyTotal;
+  if(category){
+    category.onchange = renderDailyProducts;
+  }
 
- renderDailyProducts();
- renderDailyCredits();
+  if(group){
+    group.onchange = renderDailyVariants;
+  }
+
+  if(variant){
+    variant.onchange = updateDailyTotal;
+  }
+
+  if(qty){
+    qty.oninput = updateDailyTotal;
+  }
+
+  renderDailyProducts();
 }
 
 function renderDailyProducts(){
- const category=$("dailyCategory").value;
+  const category = $("dailyCategory")?.value || "";
+  const group = $("dailyProductGroup");
 
- const list=products.filter(p=>
-  getDailyCategory(p)===category &&
-  Number(p.stock||0)>0
- );
+  if(!group) return;
 
- $("dailyProduct").innerHTML=
-  '<option value="">Select Product / Size</option>'+
-  list.map(p=>`
-   <option value="${esc((p._collection||"products")+"::"+p.id)}">
-    ${esc(p.name)} — ${money(Number(p.price||0))}
-   </option>
-  `).join("");
+  const groups = [...new Set(
+    products
+      .filter(p => Number(p.stock || 0) > 0)
+      .filter(p => !category || getDailyCategory(p) === category)
+      .map(p => getProductBaseAndSize(p).base)
+  )];
 
- updateDailyTotal();
+  group.innerHTML =
+    '<option value="">Select Product Group</option>' +
+    groups.map(name =>
+      <option value="${name.replace(/"/g,"&quot;")}">${name}</option>
+    ).join("");
+
+  renderDailyVariants();
 }
 
-async function submitDailySale(){
+function renderDailyVariants(){
+  const category = $("dailyCategory")?.value || "";
+  const group = $("dailyProductGroup")?.value || "";
+  const variant = $("dailyProduct");
+
+  if(!variant) return;
+
+  const matches = products
+    .filter(p => Number(p.stock || 0) > 0)
+    .filter(p => !category || getDailyCategory(p) === category)
+    .filter(p => getProductBaseAndSize(p).base === group);
+
+  variant.innerHTML =
+    '<option value="">Select Size / Variant</option>' +
+    matches.map(p => {
+      const key = encodeURIComponent(
+  (p._collection || "products") + "::" + p.id
+);
+      const size = getProductBaseAndSize(p).size;
+
+      return `<option value="${key}">
+        ${size} - ₱${Number(p.price || 0).toFixed(2)}
+        (Stock: ${Number(p.stock || 0)})
+      </option>`;
+    }).join("");
+
+  updateDailyTotal();
+}
+
+ async function submitDailySale(){
  const customer=$("dailyCustomer").value.trim()||"Walk-in Customer";
  const date=$("dailyDate").value;
  const p=getDailyProduct();
@@ -1516,7 +1613,9 @@ async function submitDailySale(){
   $("dailyProduct").value="";
 
   await loadProducts();
-  if(auth.currentUser && auth.currentUser.uid === ADMIN_UID){
+await loadHistory();
+
+if(auth.currentUser && auth.currentUser.uid === ADMIN_UID){
   await loadDashboard();
 }
   renderDailyProducts();
