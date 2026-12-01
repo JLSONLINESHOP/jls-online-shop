@@ -823,7 +823,8 @@ auth.onAuthStateChanged(async user=>{
     $("adminPanel").classList.add("hidden");
     $("dailySalePage").classList.add("hidden");
     $("mainTabs").classList.remove("hidden");
-    return;
+await loadProducts();
+return;
   }
 
   if(isAdmin){
