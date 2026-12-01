@@ -448,9 +448,19 @@ function showDailySale(){
   "dashboardPage","inventoryPage","ordersPage",
   "salePage","historyPage","cancelSalePage",
   "documentsPage","dailySalePage"
- ].forEach(x=>$(x).classList.add("hidden"));
+ ].forEach(x=>{
+  const page=$(x);
+  if(page) page.classList.add("hidden");
+ });
 
- $(id).classList.remove("hidden");
+ const target=$(id);
+
+ if(!target){
+  alert("Page not found: "+id);
+  return;
+ }
+
+ target.classList.remove("hidden");
 
  if(id==="inventoryPage")renderInventory();
  if(id==="ordersPage")loadOrders();
@@ -459,8 +469,7 @@ function showDailySale(){
  if(id==="dashboardPage")loadDashboard();
  if(id==="documentsPage")loadBusinessDocuments();
  if(id==="dailySalePage")renderDailySale();
-}
-// LOAD PRODUCTS  
+}// LOAD PRODUCTS  
 async function loadProducts(){  
  try{  
   const [lower,upper]=await Promise.all([  
