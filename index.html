@@ -1548,7 +1548,7 @@ function renderDailyVariants(){
   updateDailyTotal();
 }
 
- async function submitDailySale(){
+ loadproroducts
  const customer=$("dailyCustomer").value.trim()||"Walk-in Customer";
  const date=$("dailyDate").value;
  const p=getDailyProduct();
@@ -1613,9 +1613,9 @@ function renderDailyVariants(){
   $("dailyProduct").value="";
 
   await loadProducts();
-await loadHistory();
 
 if(auth.currentUser && auth.currentUser.uid === ADMIN_UID){
+  await loadHistory();
   await loadDashboard();
 }
   renderDailyProducts();
