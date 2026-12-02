@@ -4,7 +4,9 @@ const CACHE_NAME = "jls-shop-v1";
 const APP_FILES = [
   "/jls-online-shop/",
   "/jls-online-shop/index.html",
-  "/jls-online-shop/manifest.json"
+  "/jls-online-shop/manifest.json",
+  "/jls-online-shop/icon-192.png",
+  "/jls-online-shop/icon-512.png"
 ];
 
 self.addEventListener("install", event => {
