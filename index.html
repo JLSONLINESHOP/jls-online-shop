@@ -315,6 +315,7 @@ style="width:120px;height:120px;object-fit:contain">
 
 </div>  </div>  
 </section> <!-- DAILY SALE PAGE -->
+<!-- DAILY SALE PAGE -->
 <div id="dailySalePage" class="hidden">
   <h2>DAILY SALE</h2>
 
@@ -328,25 +329,36 @@ style="width:120px;height:120px;object-fit:contain">
     <label>Product Category</label>
     <select id="dailyCategory">
       <option value="">Select Category</option>
-<option value="Personal Care Products">Personal Care Products</option>
-<option value="Home Care Products">Home Care Products</option>
-<option value="Food Products">Food Products</option>
-<option value="Beverages">Beverages</option>
-<option value="Grocery Items">Grocery Items</option>
-<option value="Others">Others</option>
+      <option value="Personal Care Products">Personal Care Products</option>
+      <option value="Home Care Products">Home Care Products</option>
+      <option value="Food Products">Food Products</option>
+      <option value="Beverages">Beverages</option>
+      <option value="Grocery Items">Grocery Items</option>
+      <option value="Others">Others</option>
     </select>
 
-    <label>Product Group</label>
-<select id="dailyProductGroup">
-  <option value="">Select Product Group</option>
-</select>
-
+    <label>Product</label>
+    <select id="dailyProductGroup">
+      <option value="">Select Product</option>
+    </select>
 
     <label>Quantity</label>
     <input id="dailyQty" type="number" min="1" value="1">
 
     <h3>Price: <span id="dailyPrice">₱0.00</span></h3>
-    <h3>Total: <span id="dailyTotal">₱0.00</span></h3>
+
+    <button type="button" onclick="addDailyCartItem()">
+      ADD PRODUCT TO CART
+    </button>
+
+    <hr>
+
+    <h3>SHOPPING CART</h3>
+    <div id="dailyCartList">
+      Your cart is empty.
+    </div>
+
+    <h2>Grand Total: <span id="dailyTotal">₱0.00</span></h2>
 
     <label>Payment Method</label>
     <select id="dailyPayment">
@@ -355,8 +367,8 @@ style="width:120px;height:120px;object-fit:contain">
       <option value="Credit">Credit</option>
     </select>
 
-    <button onclick="submitDailySale()">
-      SAVE DAILY SALE
+    <button type="button" onclick="submitDailySale()">
+      SUBMIT SALE
     </button>
   </div>
 
@@ -1543,6 +1555,8 @@ function getDailyCategory(p){
   return "Others";
 }
 
+let dailyCart = [];
+
 function getDailyProduct(){
   const key = $("dailyProductGroup")?.value || "";
   if(!key) return null;
@@ -1556,21 +1570,25 @@ function getDailyProduct(){
     (p._collection || "products") === collectionName
   ) || null;
 }
-
 function updateDailyTotal(){
   const product = getDailyProduct();
-  const qty = Number($("dailyQty")?.value || 0);
 
-  const total = product
-    ? Number(product.price || 0) * qty
-    : 0;
-
+  const priceElement = $("dailyPrice");
   const totalElement = $("dailyTotal");
+
+  if(priceElement){
+    priceElement.textContent = "₱" +
+      (product ? Number(product.price || 0) : 0).toFixed(2);
+  }
+
+  const total = dailyCart.reduce(
+    (sum, item) => sum + item.price * item.qty, 0
+  );
+
   if(totalElement){
     totalElement.textContent = "₱" + total.toFixed(2);
   }
 }
-
 function renderDailySale(){
   const category = $("dailyCategory");
   const group = $("dailyProductGroup");
@@ -1589,7 +1607,9 @@ function renderDailySale(){
   }
 
   renderDailyProducts();
+  renderDailyCart();
 }
+
 function renderDailyProducts(){
   const category = $("dailyCategory")?.value || "";
   const group = $("dailyProductGroup");
@@ -1615,7 +1635,75 @@ function renderDailyProducts(){
 
   updateDailyTotal();
 }
+ function addDailyCartItem(){
+  const product = getDailyProduct();
+  const qty = Number($("dailyQty").value);
 
+  if(!product) return alert("Pumili ng product.");
+  if(!Number.isInteger(qty) || qty < 1)
+    return alert("Invalid quantity.");
+
+  const collection = product._collection || "products";
+
+  const existing = dailyCart.find(item =>
+    item.productId === product.id &&
+    item.collectionName === collection
+  );
+
+  const alreadyAdded = existing ? existing.qty : 0;
+
+  if(alreadyAdded + qty > Number(product.stock || 0)){
+    return alert("Kulang ang stock.");
+  }
+if(!existing && dailyCart.length >= 5){
+  return alert("Hanggang 5 products lang bawat transaction.");
+}
+  if(existing){
+    existing.qty += qty;
+  }else{
+    dailyCart.push({
+      productId: product.id,
+      collectionName: collection,
+      name: product.name,
+      price: Number(product.price || 0),
+      qty
+    });
+  }
+
+  $("dailyQty").value = 1;
+  renderDailyCart();
+  updateDailyTotal();
+}
+ function removeDailyCartItem(index){
+  dailyCart.splice(index, 1);
+  renderDailyCart();
+  updateDailyTotal();
+}
+
+function renderDailyCart(){
+  const container = $("dailyCartList");
+  if(!container) return;
+
+  if(dailyCart.length === 0){
+    container.innerHTML = "Your cart is empty.";
+    updateDailyTotal();
+    return;
+  }
+
+  container.innerHTML = dailyCart.map((item, index) => `
+    <div class="panel">
+      <strong>${esc(item.name)}</strong>
+      <p>Quantity: ${item.qty}</p>
+      <p>Unit Price: ₱${item.price.toFixed(2)}</p>
+      <p>Subtotal: ₱${(item.price * item.qty).toFixed(2)}</p>
+      <button type="button" onclick="removeDailyCartItem(${index})">
+        REMOVE
+      </button>
+    </div>
+  `).join("");
+
+  updateDailyTotal();
+}
 function renderDailyVariants(){
   const category = $("dailyCategory")?.value || "";
   const group = $("dailyProductGroup")?.value || "";
@@ -1646,68 +1734,103 @@ function renderDailyVariants(){
 }
 
  async function submitDailySale(){
-  const customer = $("dailyCustomer").value.trim() || "Walk-in Customer";
+  const customer =
+    $("dailyCustomer").value.trim() || "Walk-in Customer";
+
   const date = $("dailyDate").value;
-  const p = getDailyProduct();
-  const qty = Number($("dailyQty").value);
   const payment = $("dailyPayment").value;
 
   if(!date) return alert("Piliin ang date.");
-  if(!p) return alert("Pumili ng product.");
-  if(!Number.isInteger(qty) || qty < 1)
-    return alert("Invalid quantity.");
+  if(dailyCart.length === 0)
+    return alert("Walang laman ang cart.");
 
-  const price = Number(p.price || 0);
-  const total = price * qty;
-  const collection = p._collection || "products";
-  const productRef = db.collection(collection).doc(p.id);
+  const items = dailyCart.map(item => ({
+  ...item,
+  lineTotal: item.price * item.qty
+}));
+
+  const total = items.reduce(
+    (sum, item) => sum + item.price * item.qty, 0
+  );
+
+  const totalQuantity = items.reduce(
+    (sum, item) => sum + item.qty, 0
+  );
+
+  const firstItem = items[0];
   const saleRef = db.collection("dailySales").doc();
   const isCredit = payment === "Credit";
 
   try{
-    await db.runTransaction(async tx=>{
-      const snap = await tx.get(productRef);
+    await db.runTransaction(async tx => {
+      const snapshots = [];
 
-      if(!snap.exists) throw Error("Product not found.");
+      // Basahin muna lahat ng produkto.
+      for(const item of items){
+        const ref = db.collection(item.collectionName)
+          .doc(item.productId);
 
-      const stock = Number(snap.data().stock || 0);
-      if(stock < qty) throw Error("Kulang ang stock.");
+        const snap = await tx.get(ref);
 
-      tx.update(productRef,{
-        stock: stock - qty,
-        sold: firebase.firestore.FieldValue.increment(qty)
-      });
+        if(!snap.exists){
+          throw Error("Product not found: " + item.name);
+        }
 
+        snapshots.push({ref, snap, item});
+      }
+
+      // Suriin ang stock ng bawat produkto.
+      for(const entry of snapshots){
+        const stock = Number(entry.snap.data().stock || 0);
+
+        if(stock < entry.item.qty){
+          throw Error("Kulang ang stock ng " + entry.item.name);
+        }
+      }
+
+      // Bawasan ang stock ng bawat produkto.
+      for(const entry of snapshots){
+        const stock = Number(entry.snap.data().stock || 0);
+
+        tx.update(entry.ref,{
+          stock: stock - entry.item.qty,
+          sold: firebase.firestore.FieldValue.increment(
+            entry.item.qty
+          )
+        });
+      }
+
+      // I-save ang isang transaction.
       tx.set(saleRef,{
         source:"DAILY",
         customerName:customer,
         date,
-        productId:p.id,
-        collectionName:collection,
-        items:[{
-          productId:p.id,
-          collectionName:collection,
-          name:p.name,
-          price,
-          qty
-        }],
-        quantity:qty,
-        unitPrice:price,
+
+        productId:firstItem.productId,
+        collectionName:firstItem.collectionName,
+        items,
+        quantity:totalQuantity,
+        unitPrice:firstItem.price,
         total,
+
         payment,
         amountPaid:isCredit ? 0 : total,
         balance:isCredit ? total : 0,
         status:isCredit ? "UNPAID" : "Completed",
-        createdAt:firebase.firestore.FieldValue.serverTimestamp()
+
+        createdAt:
+          firebase.firestore.FieldValue.serverTimestamp()
       });
     });
 
     alert("Daily Sale successfully saved!");
 
-    $("dailyCustomer").value="";
-    $("dailyQty").value=1;
-    
+    dailyCart = [];
 
+    $("dailyCustomer").value = "";
+    $("dailyQty").value = 1;
+
+    renderDailyCart();
     await loadProducts();
 
     if(auth.currentUser && auth.currentUser.uid === ADMIN_UID){
@@ -1722,7 +1845,7 @@ function renderDailyVariants(){
     alert("Daily Sale Error: " + e.message);
   }
 }
-// ==================================
+ // ==================================
 // CREDIT RECORDS
 // ==================================
 
