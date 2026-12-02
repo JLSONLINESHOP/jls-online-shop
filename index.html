@@ -2163,5 +2163,15 @@ loadProducts();
   <img src="documents/Screenshot_20261129_090552_Gallery.jpg"
        alt="JL'S Business Permit"
        style="width:100%;height:auto;border-radius:10px;border:1px solid #ccc;">
-</section> </body>  
+</section> <script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register(
+      "/jls-online-shop/service-worker.js"
+    ).catch(error => {
+      console.error("Service Worker Error:", error);
+    });
+  });
+}
+</script></body>  
 </html>  
